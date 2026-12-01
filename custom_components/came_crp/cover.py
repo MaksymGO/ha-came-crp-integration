@@ -21,9 +21,14 @@ class CAMECRPGate(CAMECRPEntity, CoverEntity):
     _attr_has_entity_name = True
     _attr_translation_key = "gate"
     _attr_device_class = CoverDeviceClass.GATE
-    _attr_supported_features = (
-        CoverEntityFeature.OPEN | CoverEntityFeature.CLOSE | CoverEntityFeature.STOP
-    )
+
+    @property
+    def supported_features(self):
+        """Offer Stop only while controller reports active movement."""
+        features = CoverEntityFeature.OPEN | CoverEntityFeature.CLOSE
+        if self.is_opening or self.is_closing:
+            features |= CoverEntityFeature.STOP
+        return features
 
     def __init__(self, coordinator, entry):
         super().__init__(coordinator, entry)

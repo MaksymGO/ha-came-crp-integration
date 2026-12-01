@@ -37,8 +37,7 @@ ZBX7N exposes a cover with Open (`10 02`), Close (`10 05`) and Stop (`01`).
 Gate state comes from AUTOMATION, not command acknowledgments. A separate enum
 sensor includes stopped/partial states. Only confirmed endpoints have a position;
 unsupported states remain unknown. A stopped gate has unknown cover state, with `gate_state: stopped` and no
-estimated position. Polling runs every
-2 seconds.
+estimated position. The polling interval is configurable (1, 2, 5, or 10 seconds; default 2).
 
 The opening direction select reads and writes F54 (register 54): 0 left, 1 right,
 viewed from inside the property looking out. It changes the actual controller

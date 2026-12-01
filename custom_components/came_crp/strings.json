@@ -8,7 +8,8 @@
           "name": "Name",
           "model": "Controller model",
           "device_address": "CRP address",
-          "transport_kind": "Connection type"
+          "transport_kind": "Connection type",
+          "scan_interval": "Polling interval"
         }
       },
       "connection": {

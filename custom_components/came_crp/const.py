@@ -1,12 +1,11 @@
 """Constants for CAME CRP."""
 
-from datetime import timedelta
-
 DOMAIN = "came_crp"
-SCAN_INTERVAL = timedelta(seconds=2)
 
 CONF_DEVICE_ADDRESS = "device_address"
 CONF_BAUDRATE = "baudrate"
+CONF_SCAN_INTERVAL = "scan_interval"
+DEFAULT_SCAN_INTERVAL = 2
 
 DEFAULT_BAUDRATE = 38400
 DEFAULT_ADDRESS = 1

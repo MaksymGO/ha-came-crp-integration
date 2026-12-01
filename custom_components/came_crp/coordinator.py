@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
@@ -17,9 +17,11 @@ from .const import (
     ATTR_LAST_TX,
     CONF_BAUDRATE,
     CONF_DEVICE_ADDRESS,
+    CONF_SCAN_INTERVAL,
     DEFAULT_ADDRESS,
+    DEFAULT_BAUDRATE,
+    DEFAULT_SCAN_INTERVAL,
     DOMAIN,
-    SCAN_INTERVAL,
 )
 from .diagnostics import (
     decode_error_code,
@@ -37,11 +39,16 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
     """Serialize polling, gate commands, and verified controller setting writes."""
 
     def __init__(self, hass: HomeAssistant, config: dict[str, object]) -> None:
+        scan_interval = int(config.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
         super().__init__(
-            hass, logger=logging.getLogger(__name__), name=DOMAIN, update_interval=SCAN_INTERVAL
+            hass,
+            logger=logging.getLogger(__name__),
+            name=DOMAIN,
+            update_interval=timedelta(seconds=scan_interval),
         )
         self.config = config
-        self.transport = CRPTransport(str(config["transport_url"]), int(config[CONF_BAUDRATE]))
+        self.baudrate = int(config.get(CONF_BAUDRATE, DEFAULT_BAUDRATE))
+        self.transport = CRPTransport(str(config["transport_url"]), self.baudrate)
         self.address = int(config.get(CONF_DEVICE_ADDRESS, DEFAULT_ADDRESS))
         self.model_key = str(config.get("model", "auto"))
         self.model_name = PROFILES.get(self.model_key.lower(), PROFILES["generic"]).name
@@ -180,7 +187,7 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
             ATTR_INVALID_FRAMES: self.invalid_frames,
             "address": self.address,
             "transport": self.config.get("transport_kind"),
-            "baudrate": self.config[CONF_BAUDRATE],
+            "baudrate": self.baudrate,
             "model": self.model_name,
             "information_raw": self.info_raw,
             "information_signature": self.info_signature,

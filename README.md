@@ -48,7 +48,7 @@ Direction changes require a fresh stationary state and are verified by readback.
 The controller's correctly configured F54 governs direction; commands and states
 are not swapped according to its value.
 
-State polling runs every 2 seconds, with an immediate refresh after a command.
+State polling defaults to every 2 seconds and can be set to 1, 2, 5, or 10 seconds, with an immediate refresh after a command.
 Each command/write is sent once, without automatic retries. Acknowledgment means
 the controller accepted a command, while subsequent state confirms movement.
 Open/Close and endpoint/movement states were tested on a physical ZBX7N 1.3.4

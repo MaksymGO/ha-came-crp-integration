@@ -8,7 +8,14 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.const import CONF_NAME
 
-from .const import CONF_BAUDRATE, CONF_DEVICE_ADDRESS, DEFAULT_ADDRESS, DEFAULT_BAUDRATE, DOMAIN
+from .const import (
+    CONF_BAUDRATE,
+    CONF_DEVICE_ADDRESS,
+    DEFAULT_ADDRESS,
+    DEFAULT_BAUDRATE,
+    DEFAULT_SCAN_INTERVAL,
+    DOMAIN,
+)
 from .models import PROFILES
 
 BAUD_RATES = {rate: str(rate) for rate in (9600, 19200, 38400, 57600, 115200)}
@@ -34,6 +41,9 @@ class CAMECRPConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Required("model", default="auto"): vol.In(MODELS),
                 vol.Required(CONF_DEVICE_ADDRESS, default=DEFAULT_ADDRESS): vol.All(
                     vol.Coerce(int), vol.Range(min=1, max=254)
+                ),
+                vol.Required("scan_interval", default=DEFAULT_SCAN_INTERVAL): vol.In(
+                    {1: "1 second", 2: "2 seconds", 5: "5 seconds", 10: "10 seconds"}
                 ),
                 vol.Required("transport_kind", default="tcp"): vol.In(
                     {
@@ -65,7 +75,7 @@ class CAMECRPConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 url = user_input["transport_url"].strip()
                 if not url:
                     errors["transport_url"] = "required"
-                baudrate = DEFAULT_BAUDRATE
+                baudrate = None
             else:
                 url = user_input["transport_url"].strip()
                 if not url:
@@ -77,8 +87,9 @@ class CAMECRPConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     **self._base_config,
                     **user_input,
                     "transport_url": url,
-                    CONF_BAUDRATE: baudrate,
                 }
+                if baudrate is not None:
+                    config[CONF_BAUDRATE] = baudrate
                 await self.async_set_unique_id(f"{url}|{config[CONF_DEVICE_ADDRESS]}")
                 self._abort_if_unique_id_configured()
                 return self.async_create_entry(title=config[CONF_NAME], data=config)
