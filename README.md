@@ -1,0 +1,87 @@
+# CAME CRP Home Assistant integration
+
+Custom Home Assistant integration for CAME gate controllers that communicate
+over the CAME Remote Protocol (CRP).
+
+![CAME+ CRP integration logo](custom_components/came_crp/brand/logo.png)
+
+## Development status
+
+The current `develop` branch supports gate control, controller settings, and diagnostics. It supports local serial URLs, raw TCP serial bridges, and ESPHome
+`serial_proxy` URLs through `serialx`. The first device profile is ZBX7N; unknown
+controllers use the generic CRP path and expose raw identification/status data.
+
+Device information displays manufacturer CAME, discovered model, firmware
+version, and hardware revision. Model and firmware are not separate sensor
+entities; their earlier entity registry entries are retired on reload. No serial
+number is requested or exposed.
+
+Diagnostics include a current controller error binary sensor (with the numeric
+error code as an attribute), the opening maneuver counter, and error history.
+History summarizes repeated codes, for example `E8 ×4; E14 ×4`; its `error_codes`
+and `errors` attributes preserve the stored list and repetitions. There are no
+timestamps in the known history response, so chronology is not inferred.
+An empty successful history is `No errors`; unsupported/missing data is
+unavailable. The binary sensor reflects only the current error, not history.
+
+INFORMATION is read at connection time even for a manually selected model. Each
+poll reads AUTOMATION, ERROR_CODE, MANEUVERS, and ERRORS_LIST. Missing or unsupported
+diagnostic values are unavailable, never assumed to be zero.
+
+These fields were verified against read-only responses from a physical ZBX7N:
+firmware 1.3.4, hardware revision 1, current error 0, and 1374 opening maneuvers.
+Firmware byte order and the opening counter layout follow the SetUp Pro decoder;
+no motion commands or register writes are issued by diagnostics.
+
+For ZBX7N, a gate cover provides Open, Close and Stop. AUTOMATION replies drive
+its state: `10` open, `11` closed, `12` partially open, `13` stopped,
+`20` opening, `21` closing, and `22` partially opening. A separate gate state
+sensor preserves all these distinctions, including stopped and unknown states.
+The cover reports position only at confirmed endpoints (0/100); intermediate
+percentages are not estimated. A stopped gate has unknown cover position/state.
+
+The configuration select **Opening direction (F54)** reads register 54 and writes
+it only when selected: left = 0, right = 1, viewed **from inside the property
+looking out**. This changes the controller setting; it is not software inversion.
+Direction changes require a fresh stationary state and are verified by readback.
+The controller's correctly configured F54 governs direction; commands and states
+are not swapped according to its value.
+
+State polling runs every 2 seconds, with an immediate refresh after a command.
+Each command/write is sent once, without automatic retries. Acknowledgment means
+the controller accepted a command, while subsequent state confirms movement.
+Open/Close and endpoint/movement states were tested on a physical ZBX7N 1.3.4
+with F54=1. Stop and the F54 write serializer were verified offline against the
+original SetUp Pro codec; F54 writes have not been tested on physical hardware.
+Unknown controller profiles expose diagnostics without gate controls.
+
+See [`custom_components/came_crp/README.md`](custom_components/came_crp/README.md)
+for transport examples.
+
+## Local installation
+
+Copy `custom_components/came_crp` into the Home Assistant configuration's
+`custom_components` directory, restart Home Assistant, then add **CAME CRP
+Gate** from Settings → Devices & services.
+
+## Release policy
+
+Development happens on `develop`. Changes are merged into `main` through pull
+requests. Use Conventional Commits for squash merge titles:
+
+- `fix: ...` creates a patch release.
+- `feat: ...` creates a minor release.
+- `feat!: ...` or a `BREAKING CHANGE:` footer marks a breaking change.
+
+Release Please opens a release pull request against `main`, updating
+`CHANGELOG.md`, `version.txt`, `.release-please-manifest.json`, and the version
+in the integration manifest. Merging that release PR is the release approval
+step; it creates a `vX.Y.Z` tag and GitHub Release with a ZIP containing the
+installable integration. The starting version is `0.1.0`. Changes pushed to
+`develop` do not release automatically.
+
+Use the `develop` branch for manual installation during development. Use a
+GitHub Release or HACS after the first release from `main`.
+
+The integration artwork lives in `custom_components/came_crp/brand/` and is
+served locally by Home Assistant 2026.3 and newer.
