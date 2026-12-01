@@ -497,7 +497,7 @@ def test_cover_and_select_entities(runtime, monkeypatch):
         ("closing", False, False, True, None),
         ("partially_open", False, False, False, None),
         ("partially_opening", False, True, False, None),
-        ("stopped", None, False, False, None),
+        ("stopped", False, False, False, None),
         (None, None, False, False, None),
     ]:
         coordinator.data = {"available": True, "gate_state": state, "direction": "right"}
