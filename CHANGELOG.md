@@ -1,0 +1,17 @@
+# Changelog
+
+## [0.2.0](https://github.com/MaksymGO/ha-came-crp-integration/compare/v0.1.0...v0.2.0) (2026-12-01)
+
+
+### Features
+
+* add controller device information and CRP diagnostics ([5c4d183](https://github.com/MaksymGO/ha-came-crp-integration/commit/5c4d1830d31f713428e587f105de4540d752b918))
+* add gate controls, live states and opening direction setting ([77b8250](https://github.com/MaksymGO/ha-came-crp-integration/commit/77b8250ce44add2390468ee7c9e3d246b9b4efe5))
+* add release workflow and CRP unit tests ([d2c37ac](https://github.com/MaksymGO/ha-came-crp-integration/commit/d2c37ac6325f51f7b18c70cb871b3e252fec9fad))
+* add supplied CAME brand artwork ([f24a4dc](https://github.com/MaksymGO/ha-came-crp-integration/commit/f24a4dc57ca79869d42b1eaf832b802ec04991e4))
+
+
+### Bug Fixes
+
+* show stopped gate as open in cover ([43e63ab](https://github.com/MaksymGO/ha-came-crp-integration/commit/43e63ab9f270cafc334e9a7a41600d3b73e2f5c0))
+* show stopped gate as open in cover ([1a5d831](https://github.com/MaksymGO/ha-came-crp-integration/commit/1a5d83127d55d33daf0ef374d0d9b299923395c4))
