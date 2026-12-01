@@ -41,7 +41,7 @@ PROFILES: dict[str, ModelProfile] = {
             30: "ralvelocity",
             34: "sensibility",
             35: "sensibilityral",
-            36: "pedestriancourse",
+            36: "partial_opening_percentage",
             37: "openral",
             38: "closeral",
             48: "cue",

@@ -12,7 +12,13 @@ from .const import DOMAIN
 from .coordinator import CAMECRPCoordinator
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
-PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.COVER, Platform.SELECT]
+PLATFORMS = [
+    Platform.SENSOR,
+    Platform.BINARY_SENSOR,
+    Platform.COVER,
+    Platform.SELECT,
+    Platform.NUMBER,
+]
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
@@ -26,6 +32,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     _remove_metadata_sensors(hass, entry)
+    _remove_valid_frame_sensor(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
@@ -44,3 +51,11 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         return False
     await entry.runtime_data.async_shutdown()
     return True
+
+
+def _remove_valid_frame_sensor(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Retire the removed valid-frame diagnostic entity from the registry."""
+    registry = er.async_get(hass)
+    entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_valid_frames")
+    if entity_id is not None and registry.entities[entity_id].config_entry_id == entry.entry_id:
+        registry.async_remove(entity_id)
