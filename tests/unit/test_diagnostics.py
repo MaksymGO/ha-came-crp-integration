@@ -74,7 +74,7 @@ def test_missing_or_unsupported_error_is_not_healthy(command):
 def test_live_history_keeps_duplicates_and_is_not_current_error():
     codes = diagnostics.decode_error_history(ERROR_HISTORY)
     assert codes == [8, 8, 8, 8, 14, 14, 14, 14]
-    assert diagnostics.format_error_history(codes) == "E8 Ã—4; E14 Ã—4"
+    assert diagnostics.format_error_history(codes) == "E8 \u00d74; E14 \u00d74"
     assert diagnostics.decode_error_code(ERROR_HISTORY) is None
 
 
@@ -87,7 +87,7 @@ def test_empty_history_and_unknown_error_codes():
     assert diagnostics.decode_error_history(bytes.fromhex("03 00 13 00 00")) == []
     assert diagnostics.format_error_history([]) == "No errors"
     assert diagnostics.decode_error_history(bytes.fromhex("03 00 13 ff 00 0e")) == [255, 14]
-    assert diagnostics.format_error_history([255, 14]) == "E255 Ã—1; E14 Ã—1"
+    assert diagnostics.format_error_history([255, 14]) == "E255 \u00d71; E14 \u00d71"
     assert len(diagnostics.format_error_history(list(range(1, 256)))) <= 255
 
 
@@ -306,7 +306,7 @@ def test_history_entity_and_metadata_sensor_removal(runtime):
     history = sensors.CAMECRPSensor(coordinator, entry, descriptions["error_history"])
     coordinator.data = {"available": True, "error_history": [8, 8, 14]}
     assert history.available is True
-    assert history.native_value == "E8 Ã—2; E14 Ã—1"
+    assert history.native_value == "E8 \u00d72; E14 \u00d71"
     assert history.extra_state_attributes == {
         "error_codes": [8, 8, 14],
         "errors": ["E8", "E8", "E14"],
