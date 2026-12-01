@@ -103,8 +103,7 @@ async def async_setup_entry(
     async_add_entities(
         CAMECRPSensor(coordinator, entry, description)
         for description in DESCRIPTIONS
-        if description.key not in {"gate_state", "gate_position"}
-        or coordinator.supports_gate
+        if description.key not in {"gate_state", "gate_position"} or coordinator.supports_gate
     )
 
 
@@ -127,8 +126,7 @@ class CAMECRPSensor(CAMECRPEntity, SensorEntity):
     @property
     def available(self) -> bool:
         return super().available and (
-            self.entity_description.key
-            not in {"error_history", "opening_count", "gate_position"}
+            self.entity_description.key not in {"error_history", "opening_count", "gate_position"}
             or self.coordinator.data.get(self.entity_description.key) is not None
         )
 

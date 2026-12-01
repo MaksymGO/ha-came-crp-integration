@@ -211,10 +211,7 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
         """Read a single-byte register and return its value when the reply matches."""
         for frame in await self._async_request(b"\x20\x00" + bytes((register,))):
             for item in frame.commands:
-                if (
-                    len(item) == 9
-                    and item[:4] == b"\x20\x00\x00" + bytes((register,))
-                ):
+                if len(item) == 9 and item[:4] == b"\x20\x00\x00" + bytes((register,)):
                     return item[8]
         return None
 
@@ -226,9 +223,7 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
             async with self._operation_lock:
                 state = decode_gate_state(await self._async_read_state(1))
                 if state not in ("open", "closed", "partially_open", "stopped"):
-                    raise HomeAssistantError(
-                        "F36 can only be changed while the gate is stationary"
-                    )
+                    raise HomeAssistantError("F36 can only be changed while the gate is stationary")
                 frames = await self._async_request(b"\x21\x00\x24" + bytes((value,)))
                 if any(
                     item[:1] == b"\x21" and item[1:2] != b"\x00"
@@ -237,9 +232,7 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
                 ):
                     raise HomeAssistantError("Controller rejected the F36 change")
                 if await self._async_read_register(36) != value:
-                    raise HomeAssistantError(
-                        "F36 change could not be verified; it was not retried"
-                    )
+                    raise HomeAssistantError("F36 change could not be verified; it was not retried")
         except (OSError, TimeoutError) as err:
             raise HomeAssistantError("F36 communication failed; write was not retried") from err
         finally:
