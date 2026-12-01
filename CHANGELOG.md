@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/MaksymGO/ha-came-crp-integration/compare/v0.2.0...v0.3.0) (2026-12-01)
+
+
+### Features
+
+* add F36 partial opening setting ([5d67fbf](https://github.com/MaksymGO/ha-came-crp-integration/commit/5d67fbf9a20a17ba93ab5b617da61e4890227b1f))
+
 ## [0.2.0](https://github.com/MaksymGO/ha-came-crp-integration/compare/v0.1.0...v0.2.0) (2026-12-01)
 
 
