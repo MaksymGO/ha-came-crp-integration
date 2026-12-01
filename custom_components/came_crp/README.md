@@ -14,11 +14,12 @@ workspace's `custom_components/came_crp/` directory.
   variant, including C2/C3 escaping and streaming frame extraction.
 - `serialx` stream transport: local serial device, raw TCP bridge (including
   EW11 or ESPHome `uart_tcp`), and ESPHome `serial_proxy` (`esphome://`).
-- Address and baud-rate configuration, with 8 data bits, no parity and one stop
-  bit as the current baseline.
+- A two-step configuration form with controller model/address before connection
+  type-specific fields. Local serial accepts COM ports or `/dev/ttyS#` plus baud;
+  raw TCP accepts a serial URL. ESPHome serial_proxy is also supported.
 - Startup INFORMATION query (`03 10`) for all configurations, followed by
   automation, diagnostic, and F54 polling.
-- Diagnostic sensors expose raw replies and valid/invalid frame counts.
+- Diagnostic sensors expose raw replies and invalid frame counts.
 - ZBX7N is the first model profile. Other controllers can use the generic CRP
   transport while their information response, state enums, registers and
   actions are researched and added as model profiles.
@@ -34,16 +35,23 @@ transport or framing layer.
 
 ZBX7N exposes a cover with Open (`10 02`), Close (`10 05`) and Stop (`01`).
 Gate state comes from AUTOMATION, not command acknowledgments. A separate enum
-sensor includes stopped/partial states. Only confirmed endpoints have a position;
-unsupported states remain unknown. A stopped gate is represented as open in the
-cover, with `gate_state: stopped` and no estimated position. Polling runs every
-2 seconds.
+sensor includes stopped/partial states. The `Position` sensor exposes the percentage byte in the ZBX7N AUTOMATION reply.
+The controller encoder function (F11) must be enabled for percentage values to be
+reported; with F11 disabled, position may be unavailable. Open endpoint value 99 is
+normalized to 100%, and closed is 0%. During movement, valid 0?100 values are
+reported. The cover reports position only at confirmed endpoints. A stopped gate has
+unknown cover state, with `gate_state: stopped`. The polling interval is configurable (1, 2, 5, or 10 seconds; default 2).
 
 The opening direction select reads and writes F54 (register 54): 0 left, 1 right,
 viewed from inside the property looking out. It changes the actual controller
 setting, checks a fresh stationary state, and verifies the write by readback.
 Commands and register writes are never automatically retried. Loading/reloading
 this integration does not move the gate or write any setting.
+
+For controller profiles that list register 36, the **Partial opening (F36)** number
+entity reads and sets the value in percent. The verified ZBX7N uses a range of 10–80%.
+Changes require a stationary gate, are sent once, and are verified by reading F36
+back. Profiles without F36 do not expose the entity.
 
 Open/Close and states were physically verified on ZBX7N 1.3.4 with F54=1.
 Stop and direction write encoding were checked with the original SetUp Pro codec

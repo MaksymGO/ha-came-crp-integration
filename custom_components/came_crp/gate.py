@@ -18,6 +18,18 @@ def decode_gate_state(command: bytes | None) -> str | None:
     return GATE_STATES.get(command[3])
 
 
+def decode_gate_position(command: bytes | None) -> int | None:
+    """Decode the validated ZBX7N position byte from the AUTOMATION reply."""
+    if command is None or len(command) < 5 or command[:3] != b"\x03\x00\x01":
+        return None
+    state, position = command[3], command[4]
+    if state == 0x10:  # Open endpoint reports 99 on this controller.
+        return 100
+    if state == 0x11:
+        return 0
+    return position if position <= 100 else None
+
+
 def decode_direction(command: bytes) -> str | None:
     """Decode the single-byte F54 register with range 0..1."""
     if len(command) != 9 or command[:8] != bytes.fromhex("20 00 00 36 1b 01 00 01"):

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
@@ -15,12 +15,13 @@ from .const import (
     ATTR_LAST_COMMANDS,
     ATTR_LAST_RX,
     ATTR_LAST_TX,
-    ATTR_VALID_FRAMES,
     CONF_BAUDRATE,
     CONF_DEVICE_ADDRESS,
+    CONF_SCAN_INTERVAL,
     DEFAULT_ADDRESS,
+    DEFAULT_BAUDRATE,
+    DEFAULT_SCAN_INTERVAL,
     DOMAIN,
-    SCAN_INTERVAL,
 )
 from .diagnostics import (
     decode_error_code,
@@ -28,7 +29,7 @@ from .diagnostics import (
     decode_information,
     decode_opening_count,
 )
-from .gate import decode_direction, decode_gate_state
+from .gate import decode_direction, decode_gate_position, decode_gate_state
 from .models import PROFILES, detect_profile, information_signature
 from .protocol import CRPError, CRPFrame, decode_frame, encode_request, split_frames
 from .transport import CRPTransport
@@ -38,11 +39,16 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
     """Serialize polling, gate commands, and verified controller setting writes."""
 
     def __init__(self, hass: HomeAssistant, config: dict[str, object]) -> None:
+        scan_interval = int(config.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
         super().__init__(
-            hass, logger=logging.getLogger(__name__), name=DOMAIN, update_interval=SCAN_INTERVAL
+            hass,
+            logger=logging.getLogger(__name__),
+            name=DOMAIN,
+            update_interval=timedelta(seconds=scan_interval),
         )
         self.config = config
-        self.transport = CRPTransport(str(config["transport_url"]), int(config[CONF_BAUDRATE]))
+        self.baudrate = int(config.get(CONF_BAUDRATE, DEFAULT_BAUDRATE))
+        self.transport = CRPTransport(str(config["transport_url"]), self.baudrate)
         self.address = int(config.get(CONF_DEVICE_ADDRESS, DEFAULT_ADDRESS))
         self.model_key = str(config.get("model", "auto"))
         self.model_name = PROFILES.get(self.model_key.lower(), PROFILES["generic"]).name
@@ -61,7 +67,6 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
         self._buffer = bytearray()
         self._rx_frames: list[CRPFrame] = []
         self._transaction_lock = asyncio.Lock()
-        self.valid_frames = 0
         self.invalid_frames = 0
         self.last_tx: str | None = None
         self.last_rx: str | None = None
@@ -114,7 +119,6 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
                 except CRPError:
                     self.invalid_frames += 1
                     continue
-                self.valid_frames += 1
                 self.last_seen = datetime.now(timezone.utc).isoformat()
                 self.last_commands = [command.hex(" ").upper() for command in frame.commands]
                 self._rx_frames.append(frame)
@@ -165,12 +169,17 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
             maneuvers = await self._async_read_state(0x12)
             errors_list = await self._async_read_state(0x13)
             direction = await self._async_read_direction() if self.supports_gate else None
+            partial_opening = (
+                await self._async_read_register(36) if self.supports_register(36) else None
+            )
         except (OSError, ConnectionError, TimeoutError) as err:
             raise UpdateFailed(f"CRP communication failed: {err}") from err
         return {
             "available": state is not None and len(state) >= 5 and state[:3] == b"\x03\x00\x01",
             "gate_state": decode_gate_state(state) if self.supports_gate else None,
+            "gate_position": decode_gate_position(state) if self.supports_gate else None,
             "direction": direction,
+            "partial_opening_percentage": partial_opening,
             "state_raw": state.hex(" ").upper() if state else None,
             "firmware_version": self.firmware_version,
             "error_code": decode_error_code(error),
@@ -180,11 +189,10 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
             ATTR_LAST_TX: self.last_tx,
             ATTR_LAST_RX: self.last_rx,
             ATTR_LAST_COMMANDS: self.last_commands,
-            ATTR_VALID_FRAMES: self.valid_frames,
             ATTR_INVALID_FRAMES: self.invalid_frames,
             "address": self.address,
             "transport": self.config.get("transport_kind"),
-            "baudrate": self.config[CONF_BAUDRATE],
+            "baudrate": self.baudrate,
             "model": self.model_name,
             "information_raw": self.info_raw,
             "information_signature": self.info_signature,
@@ -194,6 +202,41 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
     def supports_gate(self) -> bool:
         """Only expose controls for models with a validated command map."""
         return bool(self.profile.motion_commands)
+
+    def supports_register(self, register: int) -> bool:
+        """Only expose settings declared by the selected/detected model profile."""
+        return register in (self.profile.registers or {})
+
+    async def _async_read_register(self, register: int) -> int | None:
+        """Read a single-byte register and return its value when the reply matches."""
+        for frame in await self._async_request(b"\x20\x00" + bytes((register,))):
+            for item in frame.commands:
+                if len(item) == 9 and item[:4] == b"\x20\x00\x00" + bytes((register,)):
+                    return item[8]
+        return None
+
+    async def async_set_partial_opening(self, value: int) -> None:
+        """Write F36 once and verify it by reading the register back."""
+        if not self.supports_register(36) or not 10 <= value <= 80:
+            raise HomeAssistantError("F36 must be between 10% and 80% for this controller")
+        try:
+            async with self._operation_lock:
+                state = decode_gate_state(await self._async_read_state(1))
+                if state not in ("open", "closed", "partially_open", "stopped"):
+                    raise HomeAssistantError("F36 can only be changed while the gate is stationary")
+                frames = await self._async_request(b"\x21\x00\x24" + bytes((value,)))
+                if any(
+                    item[:1] == b"\x21" and item[1:2] != b"\x00"
+                    for frame in frames
+                    for item in frame.commands
+                ):
+                    raise HomeAssistantError("Controller rejected the F36 change")
+                if await self._async_read_register(36) != value:
+                    raise HomeAssistantError("F36 change could not be verified; it was not retried")
+        except (OSError, TimeoutError) as err:
+            raise HomeAssistantError("F36 communication failed; write was not retried") from err
+        finally:
+            await self.async_request_refresh()
 
     async def _async_read_direction(self) -> str | None:
         for frame in await self._async_request(b"\x20\x00\x36"):

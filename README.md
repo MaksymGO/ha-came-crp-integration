@@ -37,9 +37,13 @@ For ZBX7N, a gate cover provides Open, Close and Stop. AUTOMATION replies drive
 its state: `10` open, `11` closed, `12` partially open, `13` stopped,
 `20` opening, `21` closing, and `22` partially opening. A separate gate state
 sensor preserves all these distinctions, including stopped and unknown states.
-The cover reports position only at confirmed endpoints (0/100); intermediate
-percentages are not estimated. A stopped gate is shown as open in the cover (not confirmed closed), while
-`gate_state` remains `stopped` and its position stays unknown.
+The `Position` sensor reads the percentage byte from the ZBX7N AUTOMATION reply.
+The controller encoder function (F11) must be enabled for percentage values to be
+reported; with F11 disabled, position may be unavailable. The controller reports 99
+at the fully open endpoint, so that state is normalized to 100%; closed is 0%. During
+motion, valid 0?100 values are exposed. The cover itself reports position only at
+confirmed endpoints. A stopped gate has unknown cover state; `gate_state` remains
+`stopped`.
 
 The configuration select **Opening direction (F54)** reads register 54 and writes
 it only when selected: left = 0, right = 1, viewed **from inside the property
@@ -48,7 +52,12 @@ Direction changes require a fresh stationary state and are verified by readback.
 The controller's correctly configured F54 governs direction; commands and states
 are not swapped according to its value.
 
-State polling runs every 2 seconds, with an immediate refresh after a command.
+For profiles that list register 36, **Partial opening (F36)** reads the current
+percentage and allows setting it from 10% to 80% for the verified ZBX7N controller.
+Changes are available only while the gate is stationary, are sent once, and are
+verified by reading F36 back from the controller.
+
+State polling defaults to every 2 seconds and can be set to 1, 2, 5, or 10 seconds, with an immediate refresh after a command.
 Each command/write is sent once, without automatic retries. Acknowledgment means
 the controller accepted a command, while subsequent state confirms movement.
 Open/Close and endpoint/movement states were tested on a physical ZBX7N 1.3.4
