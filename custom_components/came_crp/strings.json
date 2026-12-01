@@ -28,11 +28,37 @@
       },
       "error_history": {
         "name": "Error history"
+      },
+      "gate_state": {
+        "name": "Gate state",
+        "state": {
+          "open": "Open",
+          "closed": "Closed",
+          "partially_open": "Partially open",
+          "stopped": "Stopped",
+          "opening": "Opening",
+          "closing": "Closing",
+          "partially_opening": "Partially opening"
+        }
       }
     },
     "binary_sensor": {
       "controller_error": {
         "name": "Controller error"
+      }
+    },
+    "cover": {
+      "gate": {
+        "name": "Gate"
+      }
+    },
+    "select": {
+      "opening_direction": {
+        "name": "Opening direction (F54)",
+        "state": {
+          "left": "Left (viewed from inside)",
+          "right": "Right (viewed from inside)"
+        }
       }
     }
   }

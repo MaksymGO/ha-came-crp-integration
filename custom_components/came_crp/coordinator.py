@@ -7,6 +7,7 @@ import logging
 from datetime import datetime, timezone
 
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import (
@@ -27,13 +28,14 @@ from .diagnostics import (
     decode_information,
     decode_opening_count,
 )
+from .gate import decode_direction, decode_gate_state
 from .models import PROFILES, detect_profile, information_signature
 from .protocol import CRPError, CRPFrame, decode_frame, encode_request, split_frames
 from .transport import CRPTransport
 
 
 class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
-    """Own the serial stream and issue conservative CRP read-state requests."""
+    """Serialize polling, gate commands, and verified controller setting writes."""
 
     def __init__(self, hass: HomeAssistant, config: dict[str, object]) -> None:
         super().__init__(
@@ -49,6 +51,8 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
             and self.model_key.lower() not in PROFILES
         ):
             self.model_name = self.model_key
+        self.profile = PROFILES.get(self.model_key.lower(), PROFILES["generic"])
+        self._operation_lock = asyncio.Lock()
         self.info_raw: str | None = None
         self.info_signature: str | None = None
         self.firmware_version: str | None = None
@@ -80,6 +84,7 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
         self.hardware_version = versions["hardware_version"]
         if self.model_key.lower() == "auto":
             detected = detect_profile(info)
+            self.profile = detected
             if detected.key != "generic":
                 self.model_name = detected.name
             elif self.info_signature:
@@ -113,6 +118,13 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
                 self.last_seen = datetime.now(timezone.utc).isoformat()
                 self.last_commands = [command.hex(" ").upper() for command in frame.commands]
                 self._rx_frames.append(frame)
+                if (
+                    not frame.flags & 0x80
+                    and (frame.source_type, frame.source_address) == (1, self.address)
+                    and (frame.target_type, frame.target_address) == (0x13, 5)
+                    and frame.counter == (self.counter - 1) & 0xFF
+                ):
+                    return
 
     async def _async_request(self, command: bytes) -> list[CRPFrame]:
         async with self._transaction_lock:
@@ -141,6 +153,10 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
         return None
 
     async def _async_update_data(self) -> dict[str, object]:
+        async with self._operation_lock:
+            return await self._async_poll()
+
+    async def _async_poll(self) -> dict[str, object]:
         try:
             if self.info_raw is None:
                 await self._async_read_information()
@@ -148,10 +164,13 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
             error = await self._async_read_state(0x03)
             maneuvers = await self._async_read_state(0x12)
             errors_list = await self._async_read_state(0x13)
+            direction = await self._async_read_direction() if self.supports_gate else None
         except (OSError, ConnectionError, TimeoutError) as err:
             raise UpdateFailed(f"CRP communication failed: {err}") from err
         return {
             "available": state is not None and len(state) >= 5 and state[:3] == b"\x03\x00\x01",
+            "gate_state": decode_gate_state(state) if self.supports_gate else None,
+            "direction": direction,
             "state_raw": state.hex(" ").upper() if state else None,
             "firmware_version": self.firmware_version,
             "error_code": decode_error_code(error),
@@ -170,3 +189,64 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
             "information_raw": self.info_raw,
             "information_signature": self.info_signature,
         }
+
+    @property
+    def supports_gate(self) -> bool:
+        """Only expose controls for models with a validated command map."""
+        return bool(self.profile.motion_commands)
+
+    async def _async_read_direction(self) -> str | None:
+        for frame in await self._async_request(b"\x20\x00\x36"):
+            for item in frame.commands:
+                direction = decode_direction(item)
+                if direction is not None:
+                    return direction
+        return None
+
+    async def async_gate_command(self, action: str) -> None:
+        """Send once; a missing acknowledgment must never cause a retry."""
+        commands = self.profile.motion_commands or {}
+        if action not in commands:
+            raise HomeAssistantError("Gate control is unsupported for this controller")
+        command = commands[action]
+        try:
+            async with self._operation_lock:
+                frames = await self._async_request(command)
+                if not any(command[:1] + b"\x00" in frame.commands for frame in frames):
+                    raise HomeAssistantError(
+                        "Gate command was not acknowledged; it was not retried"
+                    )
+        except (OSError, TimeoutError) as err:
+            raise HomeAssistantError("Gate communication failed; command was not retried") from err
+        finally:
+            await self.async_request_refresh()
+
+    async def async_set_direction(self, option: str) -> None:
+        """Write ZBX7N F54 once and verify by reading the controller back."""
+        if not self.supports_gate or option not in ("left", "right"):
+            raise HomeAssistantError("Unsupported gate direction")
+        try:
+            async with self._operation_lock:
+                state = decode_gate_state(await self._async_read_state(1))
+                if state not in ("open", "closed", "partially_open", "stopped"):
+                    raise HomeAssistantError(
+                        "Direction can only be changed while the gate is stationary"
+                    )
+                # SetUp Pro pkt_WriteRegS removes the item size from the wire.
+                frames = await self._async_request(b"\x21\x00\x36" + bytes([option == "right"]))
+                if any(
+                    item[:1] == b"\x21" and item[1:2] != b"\x00"
+                    for frame in frames
+                    for item in frame.commands
+                ):
+                    raise HomeAssistantError("Controller rejected the direction change")
+                if await self._async_read_direction() != option:
+                    raise HomeAssistantError(
+                        "Direction change could not be verified; it was not retried"
+                    )
+        except (OSError, TimeoutError) as err:
+            raise HomeAssistantError(
+                "Direction communication failed; write was not retried"
+            ) from err
+        finally:
+            await self.async_request_refresh()

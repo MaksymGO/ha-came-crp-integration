@@ -103,11 +103,17 @@ def runtime(monkeypatch):
         def __class_getitem__(cls, item):
             return cls
 
+        async def async_request_refresh(self):
+            pass
+
         def __init__(self, *args, **kwargs):
             self.data = None
             self.last_update_success = True
 
     core = types.ModuleType("homeassistant.core")
+    exceptions = types.ModuleType("homeassistant.exceptions")
+    exceptions.HomeAssistantError = type("HomeAssistantError", (Exception,), {})
+    monkeypatch.setitem(sys.modules, exceptions.__name__, exceptions)
     core.HomeAssistant = object
     update = types.ModuleType("homeassistant.helpers.update_coordinator")
     update.DataUpdateCoordinator = Coordinator
@@ -132,13 +138,14 @@ def runtime(monkeypatch):
     registry = types.ModuleType("homeassistant.helpers.device_registry")
     registry.DeviceInfo = dict
     entity = types.ModuleType("homeassistant.helpers.entity")
-    entity.EntityCategory = types.SimpleNamespace(DIAGNOSTIC="diagnostic")
+    entity.EntityCategory = types.SimpleNamespace(DIAGNOSTIC="diagnostic", CONFIG="config")
     platform = types.ModuleType("homeassistant.helpers.entity_platform")
     platform.AddEntitiesCallback = object
     binary = types.ModuleType("homeassistant.components.binary_sensor")
     binary.BinarySensorEntity = type("BinarySensorEntity", (), {})
     binary.BinarySensorDeviceClass = types.SimpleNamespace(PROBLEM="problem")
     sensor = types.ModuleType("homeassistant.components.sensor")
+    sensor.SensorDeviceClass = types.SimpleNamespace(ENUM="enum")
     sensor.SensorEntity = type("SensorEntity", (), {})
     sensor.SensorEntityDescription = lambda **kwargs: types.SimpleNamespace(
         **({"translation_key": None} | kwargs)
@@ -194,6 +201,8 @@ def test_poll_decodes_live_values_and_does_not_keep_stale_error(runtime):
     payloads = {0x10: INFO, 1: STATE, 3: ERROR, 0x12: MANEUVERS, 0x13: ERROR_HISTORY}
 
     async def request(command):
+        if command == b"\x20\x00\x36":
+            return [response(bytes.fromhex("20 00 00 36 1b 01 00 01 01"))]
         return [response(payloads[command[1]])]
 
     coordinator._async_request = AsyncMock(side_effect=request)
@@ -211,6 +220,7 @@ def test_poll_decodes_live_values_and_does_not_keep_stale_error(runtime):
         b"\x03\x03",
         b"\x03\x12",
         b"\x03\x13",
+        b"\x20\x00\x36",
     ]
     payloads[3] = b"\x03\xff\x03"
     payloads[0x12] = b"\x03"
@@ -314,7 +324,9 @@ def test_reload_retires_only_metadata_entities_for_this_entry(runtime, monkeypat
     helpers.entity_registry = types.SimpleNamespace(async_get=lambda hass: registry)
     helpers.config_validation = types.SimpleNamespace(config_entry_only_config_schema=lambda _: {})
     const = types.ModuleType("homeassistant.const")
-    const.Platform = types.SimpleNamespace(SENSOR="sensor", BINARY_SENSOR="binary_sensor")
+    const.Platform = types.SimpleNamespace(
+        SENSOR="sensor", BINARY_SENSOR="binary_sensor", COVER="cover", SELECT="select"
+    )
     monkeypatch.setitem(sys.modules, "homeassistant.helpers", helpers)
     monkeypatch.setitem(sys.modules, "homeassistant.const", const)
     entrypoint = types.ModuleType(f"{runtime.__package__}.entrypoint")
@@ -333,3 +345,246 @@ def test_reload_retires_only_metadata_entities_for_this_entry(runtime, monkeypat
     registry.async_remove.reset_mock()
     entrypoint._remove_metadata_sensors(object(), entry)
     registry.async_remove.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "code, expected",
+    [
+        (0x10, "open"),
+        (0x11, "closed"),
+        (0x12, "partially_open"),
+        (0x13, "stopped"),
+        (0x20, "opening"),
+        (0x21, "closing"),
+        (0x22, "partially_opening"),
+        (0xFF, None),
+        (0, None),
+    ],
+)
+def test_gate_state_from_controller(runtime, code, expected):
+    gate = importlib.import_module(f"{runtime.__package__}.gate")
+    assert gate.decode_gate_state(bytes([3, 0, 1, code, 0])) == expected
+    assert gate.decode_gate_state(bytes([3, 255, 1, code, 0])) is None
+    assert gate.decode_gate_state(None) is None
+    assert gate.decode_gate_state(b"\x03\x00\x01\x10") is None
+
+
+def test_gate_controls_use_exact_verified_commands_and_refresh(runtime):
+    coordinator = make_coordinator(runtime, "zbx7n")
+    coordinator._async_request = AsyncMock(return_value=[response(b"\x10\x00")])
+    coordinator.async_request_refresh = AsyncMock()
+    for action, command in (("open", b"\x10\x02"), ("close", b"\x10\x05"), ("stop", b"\x01")):
+        coordinator._async_request.return_value = [response(command[:1] + b"\x00")]
+        asyncio.run(coordinator.async_gate_command(action))
+        coordinator._async_request.assert_awaited_with(command)
+    assert coordinator._async_request.await_count == 3
+    assert coordinator.async_request_refresh.await_count == 3
+
+
+@pytest.mark.parametrize("reply", [[], [b"\x10\xff"], [b"\x03\x00\x01\x10\x00"]])
+def test_gate_command_requires_ack_without_retry(runtime, reply):
+    coordinator = make_coordinator(runtime, "zbx7n")
+    coordinator._async_request = AsyncMock(return_value=[response(item) for item in reply])
+    coordinator.async_request_refresh = AsyncMock()
+    with pytest.raises(Exception, match="not acknowledged"):
+        asyncio.run(coordinator.async_gate_command("open"))
+    coordinator._async_request.assert_awaited_once_with(b"\x10\x02")
+    coordinator.async_request_refresh.assert_awaited_once()
+
+
+def test_gate_timeout_does_not_repeat_or_claim_movement(runtime):
+    coordinator = make_coordinator(runtime, "zbx7n")
+    coordinator.data = {"available": True, "gate_state": "closed"}
+    coordinator._async_request = AsyncMock(side_effect=TimeoutError())
+    coordinator.async_request_refresh = AsyncMock()
+    with pytest.raises(Exception, match="not retried"):
+        asyncio.run(coordinator.async_gate_command("open"))
+    assert coordinator._async_request.await_count == 1
+    assert coordinator.data["gate_state"] == "closed"
+
+
+def test_unknown_profile_cannot_move_or_write(runtime):
+    coordinator = make_coordinator(runtime, "generic")
+    coordinator._async_request = AsyncMock()
+    for operation in (
+        coordinator.async_gate_command("open"),
+        coordinator.async_set_direction("right"),
+    ):
+        with pytest.raises(Exception, match="[Uu]nsupported"):
+            asyncio.run(operation)
+    coordinator._async_request.assert_not_awaited()
+
+
+@pytest.mark.parametrize("option, value", [("left", 0), ("right", 1)])
+def test_direction_write_matches_original_app_serializer_and_readback(runtime, option, value):
+    coordinator = make_coordinator(runtime, "zbx7n")
+    coordinator.async_request_refresh = AsyncMock()
+    coordinator._async_request = AsyncMock(
+        side_effect=[
+            [response(bytes.fromhex("03 00 01 11 00"))],
+            [response(bytes.fromhex("21 00 00 36"))],
+            [response(bytes.fromhex("20 00 00 36 1b 01 00 01") + bytes([value]))],
+        ]
+    )
+    asyncio.run(coordinator.async_set_direction(option))
+    assert [call.args[0] for call in coordinator._async_request.await_args_list] == [
+        b"\x03\x01",
+        b"\x21\x00\x36" + bytes([value]),
+        b"\x20\x00\x36",
+    ]
+    coordinator.async_request_refresh.assert_awaited_once()
+
+
+@pytest.mark.parametrize(
+    "state",
+    [b"\x03\x00\x01\x20\x00", b"\x03\x00\x01\x21\x00", b"\x03\xff\x01", b"\x03\x00\x01\xff\x00"],
+)
+def test_direction_change_rejects_movement_or_unknown_state(runtime, state):
+    coordinator = make_coordinator(runtime, "zbx7n")
+    coordinator.async_request_refresh = AsyncMock()
+    coordinator._async_request = AsyncMock(return_value=[response(state)])
+    with pytest.raises(Exception, match="stationary"):
+        asyncio.run(coordinator.async_set_direction("left"))
+    coordinator._async_request.assert_awaited_once_with(b"\x03\x01")
+
+
+@pytest.mark.parametrize(
+    "readback", [[], [bytes.fromhex("20 00 00 36 1b 01 00 01 00")], [b"\x20\xf0\x00\x36"]]
+)
+def test_direction_must_be_verified_without_retry(runtime, readback):
+    coordinator = make_coordinator(runtime, "zbx7n")
+    coordinator.async_request_refresh = AsyncMock()
+    coordinator._async_request = AsyncMock(
+        side_effect=[
+            [response(STATE)],
+            [response(bytes.fromhex("21 00 00 36"))],
+            [response(item) for item in readback],
+        ]
+    )
+    with pytest.raises(Exception, match="could not be verified"):
+        asyncio.run(coordinator.async_set_direction("right"))
+    assert coordinator._async_request.await_count == 3
+
+
+def test_cover_and_select_entities(runtime, monkeypatch):
+    from enum import IntFlag
+
+    class Feature(IntFlag):
+        OPEN = 1
+        CLOSE = 2
+        STOP = 4
+
+    cover_stub = types.ModuleType("homeassistant.components.cover")
+    cover_stub.CoverEntity = type("CoverEntity", (), {})
+    cover_stub.CoverDeviceClass = types.SimpleNamespace(GATE="gate")
+    cover_stub.CoverEntityFeature = Feature
+    select_stub = types.ModuleType("homeassistant.components.select")
+    select_stub.SelectEntity = type("SelectEntity", (), {})
+    monkeypatch.setitem(sys.modules, cover_stub.__name__, cover_stub)
+    monkeypatch.setitem(sys.modules, select_stub.__name__, select_stub)
+    cover = importlib.import_module(f"{runtime.__package__}.cover")
+    select = importlib.import_module(f"{runtime.__package__}.select")
+    coordinator = make_coordinator(runtime, "zbx7n")
+    coordinator.async_gate_command = AsyncMock()
+    coordinator.async_set_direction = AsyncMock()
+    entry = types.SimpleNamespace(entry_id="gate", data={}, runtime_data=coordinator)
+    entity = cover.CAMECRPGate(coordinator, entry)
+    direction = select.CAMECRPDirection(coordinator, entry)
+    for state, closed, opening, closing, position in [
+        ("open", False, False, False, 100),
+        ("closed", True, False, False, 0),
+        ("opening", False, True, False, None),
+        ("closing", False, False, True, None),
+        ("partially_open", False, False, False, None),
+        ("partially_opening", False, True, False, None),
+        ("stopped", None, False, False, None),
+        (None, None, False, False, None),
+    ]:
+        coordinator.data = {"available": True, "gate_state": state, "direction": "right"}
+        assert entity.is_closed is closed
+        assert entity.is_opening is opening
+        assert entity.is_closing is closing
+        assert entity.current_cover_position == position
+        assert direction.current_option == "right"
+    asyncio.run(entity.async_open_cover())
+    asyncio.run(entity.async_close_cover())
+    asyncio.run(entity.async_stop_cover())
+    assert [call.args[0] for call in coordinator.async_gate_command.await_args_list] == [
+        "open",
+        "close",
+        "stop",
+    ]
+    asyncio.run(direction.async_select_option("left"))
+    coordinator.async_set_direction.assert_awaited_once_with("left")
+    coordinator.data = {"available": False, "gate_state": "closed", "direction": "right"}
+    assert entity.available is False
+    assert direction.available is False
+    coordinator.data = {"available": True, "direction": None}
+    assert direction.available is False
+    for platform in (cover, select):
+        add = Mock()
+        asyncio.run(platform.async_setup_entry(object(), entry, add))
+        add.assert_called_once()
+        coordinator.profile = runtime.PROFILES["generic"]
+        add.reset_mock()
+        asyncio.run(platform.async_setup_entry(object(), entry, add))
+        add.assert_not_called()
+        coordinator.profile = runtime.PROFILES["zbx7n"]
+
+
+def test_poll_and_gate_commands_do_not_interleave(runtime):
+    async def scenario():
+        coordinator = make_coordinator(runtime, "zbx7n")
+        entered = asyncio.Event()
+        release = asyncio.Event()
+        timeline = []
+
+        async def poll():
+            timeline.append("poll start")
+            entered.set()
+            await release.wait()
+            timeline.append("poll end")
+            return {}
+
+        async def request(command):
+            timeline.append(command.hex(" "))
+            return [response(b"\x10\x00")]
+
+        coordinator._async_poll = poll
+        coordinator._async_request = request
+        coordinator.async_request_refresh = AsyncMock()
+        polling = asyncio.create_task(coordinator._async_update_data())
+        await entered.wait()
+        moving = asyncio.create_task(coordinator.async_gate_command("open"))
+        await asyncio.sleep(0)
+        assert timeline == ["poll start"]
+        release.set()
+        await asyncio.gather(polling, moving)
+        assert timeline == ["poll start", "poll end", "10 02"]
+
+    asyncio.run(scenario())
+
+
+def test_receive_skips_echo_late_and_corrupt_frames_then_returns_promptly(runtime):
+    coordinator = make_coordinator(runtime, "zbx7n")
+    coordinator.counter = 255
+    stale = protocol.encode_request(
+        ERROR, flags=0x60, source_type=1, source_address=1, target_type=19, address=5, counter=254
+    )
+    valid = protocol.encode_request(
+        ERROR, flags=0x60, source_type=1, source_address=1, target_type=19, address=5, counter=255
+    )
+    damaged = bytearray(valid)
+    damaged[-2] ^= 1
+    echo = protocol.encode_request(b"\x03\x03", address=1, counter=255)
+    coordinator.transport.async_read = AsyncMock(
+        side_effect=[
+            echo + stale + bytes(damaged) + valid[:4],
+            valid[4:],
+        ]
+    )
+    frames = asyncio.run(coordinator._async_request(b"\x03\x03"))
+    assert len(frames) == 1
+    assert list(frames[0].commands) == [ERROR]
+    assert coordinator.invalid_frames == 1
+    assert coordinator.transport.async_read.await_count == 2

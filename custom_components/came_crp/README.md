@@ -16,8 +16,8 @@ workspace's `custom_components/came_crp/` directory.
   EW11 or ESPHome `uart_tcp`), and ESPHome `serial_proxy` (`esphome://`).
 - Address and baud-rate configuration, with 8 data bits, no parity and one stop
   bit as the current baseline.
-- Startup INFORMATION query (`03 10`) when model auto-detection is selected,
-  followed by read-only ReadState (`03 01`) polling.
+- Startup INFORMATION query (`03 10`) for all configurations, followed by
+  automation, diagnostic, and F54 polling.
 - Diagnostic sensors expose raw replies and valid/invalid frame counts.
 - ZBX7N is the first model profile. Other controllers can use the generic CRP
   transport while their information response, state enums, registers and
@@ -30,16 +30,23 @@ physical controller models. Unknown signatures stay Generic CRP and are exposed
 as raw bytes so model profiles can be added without changing the shared
 transport or framing layer.
 
-## Safety and limits
+## Gate control and direction
 
-Gate motion commands are not implemented yet. The ZBX7N action command mapping
-is known from the app serializer, but the action's effect has not been verified
-reliably on the physical controller. This prototype does not write registers.
+ZBX7N exposes a cover with Open (`10 02`), Close (`10 05`) and Stop (`01`).
+Gate state comes from AUTOMATION, not command acknowledgments. A separate enum
+sensor includes stopped/partial states. Only confirmed endpoints have a position;
+unsupported states remain unknown. Polling runs every 2 seconds.
 
-The ZBX7N state values in the XML are not yet mapped to the ReadState response
-bytes, so the prototype deliberately presents state data as raw bytes instead
-of claiming Open/Closed. CRP models may use different framing variants; the
-current E0/CRC setting is not assumed universal.
+The opening direction select reads and writes F54 (register 54): 0 left, 1 right,
+viewed from inside the property looking out. It changes the actual controller
+setting, checks a fresh stationary state, and verifies the write by readback.
+Commands and register writes are never automatically retried. Loading/reloading
+this integration does not move the gate or write any setting.
+
+Open/Close and states were physically verified on ZBX7N 1.3.4 with F54=1.
+Stop and direction write encoding were checked with the original SetUp Pro codec
+offline; physical testing of those two operations is pending. Generic controllers
+remain diagnostics-only. Other CRP framing variants are not assumed compatible.
 
 ## Transport URL examples
 

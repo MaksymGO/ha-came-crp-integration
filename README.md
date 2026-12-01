@@ -7,8 +7,7 @@ over the CAME Remote Protocol (CRP).
 
 ## Development status
 
-The current `develop` branch starts with a transport and diagnostics
-prototype. It supports local serial URLs, raw TCP serial bridges, and ESPHome
+The current `develop` branch supports gate control, controller settings, and diagnostics. It supports local serial URLs, raw TCP serial bridges, and ESPHome
 `serial_proxy` URLs through `serialx`. The first device profile is ZBX7N; unknown
 controllers use the generic CRP path and expose raw identification/status data.
 
@@ -34,10 +33,30 @@ firmware 1.3.4, hardware revision 1, current error 0, and 1374 opening maneuvers
 Firmware byte order and the opening counter layout follow the SetUp Pro decoder;
 no motion commands or register writes are issued by diagnostics.
 
-Gate movement and register writes are not implemented yet. The ZBX7N action
-mapping still needs reliable validation on the physical controller. See
-[`custom_components/came_crp/README.md`](custom_components/came_crp/README.md)
-for installation, transport examples, and protocol limitations.
+For ZBX7N, a gate cover provides Open, Close and Stop. AUTOMATION replies drive
+its state: `10` open, `11` closed, `12` partially open, `13` stopped,
+`20` opening, `21` closing, and `22` partially opening. A separate gate state
+sensor preserves all these distinctions, including stopped and unknown states.
+The cover reports position only at confirmed endpoints (0/100); intermediate
+percentages are not estimated. A stopped gate has unknown cover position/state.
+
+The configuration select **Opening direction (F54)** reads register 54 and writes
+it only when selected: left = 0, right = 1, viewed **from inside the property
+looking out**. This changes the controller setting; it is not software inversion.
+Direction changes require a fresh stationary state and are verified by readback.
+The controller's correctly configured F54 governs direction; commands and states
+are not swapped according to its value.
+
+State polling runs every 2 seconds, with an immediate refresh after a command.
+Each command/write is sent once, without automatic retries. Acknowledgment means
+the controller accepted a command, while subsequent state confirms movement.
+Open/Close and endpoint/movement states were tested on a physical ZBX7N 1.3.4
+with F54=1. Stop and the F54 write serializer were verified offline against the
+original SetUp Pro codec; F54 writes have not been tested on physical hardware.
+Unknown controller profiles expose diagnostics without gate controls.
+
+See [`custom_components/came_crp/README.md`](custom_components/came_crp/README.md)
+for transport examples.
 
 ## Local installation
 

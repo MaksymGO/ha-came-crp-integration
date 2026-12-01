@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
-from homeassistant.components.sensor import SensorEntity, SensorEntityDescription, SensorStateClass
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntity,
+    SensorEntityDescription,
+    SensorStateClass,
+)
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import EntityCategory
@@ -18,8 +23,16 @@ from .const import (
 from .coordinator import CAMECRPCoordinator
 from .diagnostics import format_error_history
 from .entity import CAMECRPEntity
+from .gate import GATE_STATES
 
 DESCRIPTIONS = (
+    SensorEntityDescription(
+        key="gate_state",
+        translation_key="gate_state",
+        device_class=SensorDeviceClass.ENUM,
+        options=list(GATE_STATES.values()),
+        icon="mdi:gate",
+    ),
     SensorEntityDescription(
         key="error_history",
         name="Error history",
@@ -86,7 +99,9 @@ async def async_setup_entry(
 ) -> None:
     coordinator: CAMECRPCoordinator = entry.runtime_data
     async_add_entities(
-        CAMECRPSensor(coordinator, entry, description) for description in DESCRIPTIONS
+        CAMECRPSensor(coordinator, entry, description)
+        for description in DESCRIPTIONS
+        if description.key != "gate_state" or coordinator.supports_gate
     )
 
 

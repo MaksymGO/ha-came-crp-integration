@@ -3,7 +3,7 @@
 from datetime import timedelta
 
 DOMAIN = "came_crp"
-SCAN_INTERVAL = timedelta(seconds=10)
+SCAN_INTERVAL = timedelta(seconds=2)
 
 CONF_DEVICE_ADDRESS = "device_address"
 CONF_BAUDRATE = "baudrate"

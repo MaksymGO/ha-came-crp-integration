@@ -12,7 +12,7 @@ class ModelProfile:
     board_id: int | None = None
     # Register meanings are model-specific. Empty means we have no validated map.
     registers: dict[int, str] | None = None
-    # Motion opcodes are deliberately absent until physically verified per model.
+    # Motion commands are enabled only for a validated model profile.
     motion_commands: dict[str, bytes] | None = None
     detection_tokens: tuple[bytes, ...] = ()
 
@@ -54,6 +54,7 @@ PROFILES: dict[str, ModelProfile] = {
             76: "decodetype",
             77: "motortype",
         },
+        motion_commands={"open": b"\x10\x02", "close": b"\x10\x05", "stop": b"\x01"},
         detection_tokens=(b"ZBX7N", b"ZBX7"),
     ),
 }
