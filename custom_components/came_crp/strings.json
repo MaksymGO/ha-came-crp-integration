@@ -49,6 +49,9 @@
           "closing": "Closing",
           "partially_opening": "Partially opening"
         }
+      },
+      "gate_position": {
+        "name": "Position"
       }
     },
     "binary_sensor": {

@@ -29,7 +29,7 @@ from .diagnostics import (
     decode_information,
     decode_opening_count,
 )
-from .gate import decode_direction, decode_gate_state
+from .gate import decode_direction, decode_gate_position, decode_gate_state
 from .models import PROFILES, detect_profile, information_signature
 from .protocol import CRPError, CRPFrame, decode_frame, encode_request, split_frames
 from .transport import CRPTransport
@@ -174,6 +174,7 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
         return {
             "available": state is not None and len(state) >= 5 and state[:3] == b"\x03\x00\x01",
             "gate_state": decode_gate_state(state) if self.supports_gate else None,
+            "gate_position": decode_gate_position(state) if self.supports_gate else None,
             "direction": direction,
             "state_raw": state.hex(" ").upper() if state else None,
             "firmware_version": self.firmware_version,

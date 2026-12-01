@@ -35,9 +35,12 @@ transport or framing layer.
 
 ZBX7N exposes a cover with Open (`10 02`), Close (`10 05`) and Stop (`01`).
 Gate state comes from AUTOMATION, not command acknowledgments. A separate enum
-sensor includes stopped/partial states. Only confirmed endpoints have a position;
-unsupported states remain unknown. A stopped gate has unknown cover state, with `gate_state: stopped` and no
-estimated position. The polling interval is configurable (1, 2, 5, or 10 seconds; default 2).
+sensor includes stopped/partial states. The `Position` sensor exposes the percentage byte in the ZBX7N AUTOMATION reply.
+The controller encoder function (F11) must be enabled for percentage values to be
+reported; with F11 disabled, position may be unavailable. Open endpoint value 99 is
+normalized to 100%, and closed is 0%. During movement, valid 0?100 values are
+reported. The cover reports position only at confirmed endpoints. A stopped gate has
+unknown cover state, with `gate_state: stopped`. The polling interval is configurable (1, 2, 5, or 10 seconds; default 2).
 
 The opening direction select reads and writes F54 (register 54): 0 left, 1 right,
 viewed from inside the property looking out. It changes the actual controller

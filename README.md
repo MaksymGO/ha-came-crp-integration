@@ -37,9 +37,13 @@ For ZBX7N, a gate cover provides Open, Close and Stop. AUTOMATION replies drive
 its state: `10` open, `11` closed, `12` partially open, `13` stopped,
 `20` opening, `21` closing, and `22` partially opening. A separate gate state
 sensor preserves all these distinctions, including stopped and unknown states.
-The cover reports position only at confirmed endpoints (0/100); intermediate
-percentages are not estimated. A stopped gate has unknown cover state; `gate_state` remains `stopped` and its
-position stays unknown.
+The `Position` sensor reads the percentage byte from the ZBX7N AUTOMATION reply.
+The controller encoder function (F11) must be enabled for percentage values to be
+reported; with F11 disabled, position may be unavailable. The controller reports 99
+at the fully open endpoint, so that state is normalized to 100%; closed is 0%. During
+motion, valid 0?100 values are exposed. The cover itself reports position only at
+confirmed endpoints. A stopped gate has unknown cover state; `gate_state` remains
+`stopped`.
 
 The configuration select **Opening direction (F54)** reads register 54 and writes
 it only when selected: left = 0, right = 1, viewed **from inside the property

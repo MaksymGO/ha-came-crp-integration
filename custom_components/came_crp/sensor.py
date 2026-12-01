@@ -8,6 +8,7 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
+from homeassistant.const import PERCENTAGE
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import EntityCategory
@@ -31,6 +32,14 @@ DESCRIPTIONS = (
         device_class=SensorDeviceClass.ENUM,
         options=list(GATE_STATES.values()),
         icon="mdi:gate",
+    ),
+    SensorEntityDescription(
+        key="gate_position",
+        translation_key="gate_position",
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0,
+        icon="mdi:gate-open",
     ),
     SensorEntityDescription(
         key="error_history",
@@ -94,7 +103,8 @@ async def async_setup_entry(
     async_add_entities(
         CAMECRPSensor(coordinator, entry, description)
         for description in DESCRIPTIONS
-        if description.key != "gate_state" or coordinator.supports_gate
+        if description.key not in {"gate_state", "gate_position"}
+        or coordinator.supports_gate
     )
 
 
@@ -117,7 +127,8 @@ class CAMECRPSensor(CAMECRPEntity, SensorEntity):
     @property
     def available(self) -> bool:
         return super().available and (
-            self.entity_description.key not in {"error_history", "opening_count"}
+            self.entity_description.key
+            not in {"error_history", "opening_count", "gate_position"}
             or self.coordinator.data.get(self.entity_description.key) is not None
         )
 
