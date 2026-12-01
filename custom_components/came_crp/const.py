@@ -15,6 +15,5 @@ DEFAULT_SOURCE_ADDRESS = 0x05
 
 ATTR_LAST_TX = "last_transmitted_frame"
 ATTR_LAST_RX = "last_received_frame"
-ATTR_VALID_FRAMES = "valid_frames"
 ATTR_INVALID_FRAMES = "invalid_frames"
 ATTR_LAST_COMMANDS = "last_commands"

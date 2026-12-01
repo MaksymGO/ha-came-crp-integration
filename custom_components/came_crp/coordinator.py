@@ -15,7 +15,6 @@ from .const import (
     ATTR_LAST_COMMANDS,
     ATTR_LAST_RX,
     ATTR_LAST_TX,
-    ATTR_VALID_FRAMES,
     CONF_BAUDRATE,
     CONF_DEVICE_ADDRESS,
     DEFAULT_ADDRESS,
@@ -61,7 +60,6 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
         self._buffer = bytearray()
         self._rx_frames: list[CRPFrame] = []
         self._transaction_lock = asyncio.Lock()
-        self.valid_frames = 0
         self.invalid_frames = 0
         self.last_tx: str | None = None
         self.last_rx: str | None = None
@@ -114,7 +112,6 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
                 except CRPError:
                     self.invalid_frames += 1
                     continue
-                self.valid_frames += 1
                 self.last_seen = datetime.now(timezone.utc).isoformat()
                 self.last_commands = [command.hex(" ").upper() for command in frame.commands]
                 self._rx_frames.append(frame)
@@ -180,7 +177,6 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
             ATTR_LAST_TX: self.last_tx,
             ATTR_LAST_RX: self.last_rx,
             ATTR_LAST_COMMANDS: self.last_commands,
-            ATTR_VALID_FRAMES: self.valid_frames,
             ATTR_INVALID_FRAMES: self.invalid_frames,
             "address": self.address,
             "transport": self.config.get("transport_kind"),

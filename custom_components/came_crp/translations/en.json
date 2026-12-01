@@ -3,19 +3,27 @@
     "step": {
       "user": {
         "title": "Connect to a CAME CRP controller",
-        "description": "Use a local serial port, raw TCP serial bridge, or ESPHome serial_proxy.",
+        "description": "Choose the controller and connection type.",
         "data": {
           "name": "Name",
-          "transport_url": "Serial URL",
-          "transport_kind": "Connection type",
           "model": "Controller model",
           "device_address": "CRP address",
-          "baudrate": "Baud rate"
+          "transport_kind": "Connection type"
+        }
+      },
+      "connection": {
+        "title": "Connection settings",
+        "description": "Enter settings for the selected connection type.",
+        "data": {
+          "serial_port": "Serial port (COM# or ttyS#)",
+          "baudrate": "Baud rate",
+          "transport_url": "Serial URL"
         }
       }
     },
     "error": {
-      "required": "This field is required."
+      "required": "This field is required.",
+      "invalid_serial_port": "Enter COM12, ttyS0, or /dev/ttyS0."
     },
     "abort": {
       "already_configured": "This connection is already configured."

@@ -35,10 +35,8 @@ class CAMECRPGate(CAMECRPEntity, CoverEntity):
 
     @property
     def is_closed(self):
-        if self.gate_state is None:
+        if self.gate_state in (None, "stopped"):
             return None
-        # HA covers use open for stationary intermediate positions; the exact
-        # stopped status remains available in gate_state without inventing a percentage.
         return self.gate_state == "closed"
 
     @property

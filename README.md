@@ -38,8 +38,8 @@ its state: `10` open, `11` closed, `12` partially open, `13` stopped,
 `20` opening, `21` closing, and `22` partially opening. A separate gate state
 sensor preserves all these distinctions, including stopped and unknown states.
 The cover reports position only at confirmed endpoints (0/100); intermediate
-percentages are not estimated. A stopped gate is shown as open in the cover (not confirmed closed), while
-`gate_state` remains `stopped` and its position stays unknown.
+percentages are not estimated. A stopped gate has unknown cover state; `gate_state` remains `stopped` and its
+position stays unknown.
 
 The configuration select **Opening direction (F54)** reads register 54 and writes
 it only when selected: left = 0, right = 1, viewed **from inside the property

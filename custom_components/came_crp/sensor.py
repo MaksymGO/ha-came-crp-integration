@@ -18,7 +18,6 @@ from .const import (
     ATTR_LAST_COMMANDS,
     ATTR_LAST_RX,
     ATTR_LAST_TX,
-    ATTR_VALID_FRAMES,
 )
 from .coordinator import CAMECRPCoordinator
 from .diagnostics import format_error_history
@@ -77,12 +76,6 @@ DESCRIPTIONS = (
         key=ATTR_LAST_COMMANDS,
         name="Last decoded commands",
         icon="mdi:code-json",
-        entity_category=EntityCategory.DIAGNOSTIC,
-    ),
-    SensorEntityDescription(
-        key=ATTR_VALID_FRAMES,
-        name="Valid CRP frames",
-        icon="mdi:check-network-outline",
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     SensorEntityDescription(

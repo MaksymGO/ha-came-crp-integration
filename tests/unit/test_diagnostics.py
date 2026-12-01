@@ -74,7 +74,7 @@ def test_missing_or_unsupported_error_is_not_healthy(command):
 def test_live_history_keeps_duplicates_and_is_not_current_error():
     codes = diagnostics.decode_error_history(ERROR_HISTORY)
     assert codes == [8, 8, 8, 8, 14, 14, 14, 14]
-    assert diagnostics.format_error_history(codes) == "E8 ×4; E14 ×4"
+    assert diagnostics.format_error_history(codes) == "E8 Ã—4; E14 Ã—4"
     assert diagnostics.decode_error_code(ERROR_HISTORY) is None
 
 
@@ -87,7 +87,7 @@ def test_empty_history_and_unknown_error_codes():
     assert diagnostics.decode_error_history(bytes.fromhex("03 00 13 00 00")) == []
     assert diagnostics.format_error_history([]) == "No errors"
     assert diagnostics.decode_error_history(bytes.fromhex("03 00 13 ff 00 0e")) == [255, 14]
-    assert diagnostics.format_error_history([255, 14]) == "E255 ×1; E14 ×1"
+    assert diagnostics.format_error_history([255, 14]) == "E255 Ã—1; E14 Ã—1"
     assert len(diagnostics.format_error_history(list(range(1, 256)))) <= 255
 
 
@@ -297,7 +297,7 @@ def test_history_entity_and_metadata_sensor_removal(runtime):
     history = sensors.CAMECRPSensor(coordinator, entry, descriptions["error_history"])
     coordinator.data = {"available": True, "error_history": [8, 8, 14]}
     assert history.available is True
-    assert history.native_value == "E8 ×2; E14 ×1"
+    assert history.native_value == "E8 Ã—2; E14 Ã—1"
     assert history.extra_state_attributes == {
         "error_codes": [8, 8, 14],
         "errors": ["E8", "E8", "E14"],
@@ -317,8 +317,11 @@ def test_reload_retires_only_metadata_entities_for_this_entry(runtime, monkeypat
         entities={
             "sensor.gate_model": types.SimpleNamespace(config_entry_id="gate"),
             "sensor.gate_firmware": types.SimpleNamespace(config_entry_id="gate"),
+            "sensor.gate_valid_frames": types.SimpleNamespace(config_entry_id="gate"),
         },
-        async_get_entity_id=Mock(side_effect=["sensor.gate_model", "sensor.gate_firmware"]),
+        async_get_entity_id=Mock(
+            side_effect=["sensor.gate_model", "sensor.gate_firmware", "sensor.gate_valid_frames"]
+        ),
         async_remove=Mock(),
     )
     helpers.entity_registry = types.SimpleNamespace(async_get=lambda hass: registry)
@@ -345,6 +348,10 @@ def test_reload_retires_only_metadata_entities_for_this_entry(runtime, monkeypat
     registry.async_remove.reset_mock()
     entrypoint._remove_metadata_sensors(object(), entry)
     registry.async_remove.assert_not_called()
+
+    registry.async_get_entity_id = Mock(return_value="sensor.gate_valid_frames")
+    entrypoint._remove_valid_frame_sensor(object(), entry)
+    registry.async_remove.assert_called_once_with("sensor.gate_valid_frames")
 
 
 @pytest.mark.parametrize(
@@ -497,7 +504,7 @@ def test_cover_and_select_entities(runtime, monkeypatch):
         ("closing", False, False, True, None),
         ("partially_open", False, False, False, None),
         ("partially_opening", False, True, False, None),
-        ("stopped", False, False, False, None),
+        ("stopped", None, False, False, None),
         (None, None, False, False, None),
     ]:
         coordinator.data = {"available": True, "gate_state": state, "direction": "right"}
