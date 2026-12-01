@@ -48,6 +48,11 @@ setting, checks a fresh stationary state, and verifies the write by readback.
 Commands and register writes are never automatically retried. Loading/reloading
 this integration does not move the gate or write any setting.
 
+For controller profiles that list register 36, the **Partial opening (F36)** number
+entity reads and sets the value in percent. The verified ZBX7N uses a range of 10–80%.
+Changes require a stationary gate, are sent once, and are verified by reading F36
+back. Profiles without F36 do not expose the entity.
+
 Open/Close and states were physically verified on ZBX7N 1.3.4 with F54=1.
 Stop and direction write encoding were checked with the original SetUp Pro codec
 offline; physical testing of those two operations is pending. Generic controllers

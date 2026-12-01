@@ -72,6 +72,11 @@
           "right": "Right (viewed from inside)"
         }
       }
+    },
+    "number": {
+      "partial_opening_percentage": {
+        "name": "Partial opening (F36)"
+      }
     }
   }
 }

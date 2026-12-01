@@ -169,6 +169,9 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
             maneuvers = await self._async_read_state(0x12)
             errors_list = await self._async_read_state(0x13)
             direction = await self._async_read_direction() if self.supports_gate else None
+            partial_opening = (
+                await self._async_read_register(36) if self.supports_register(36) else None
+            )
         except (OSError, ConnectionError, TimeoutError) as err:
             raise UpdateFailed(f"CRP communication failed: {err}") from err
         return {
@@ -176,6 +179,7 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
             "gate_state": decode_gate_state(state) if self.supports_gate else None,
             "gate_position": decode_gate_position(state) if self.supports_gate else None,
             "direction": direction,
+            "partial_opening_percentage": partial_opening,
             "state_raw": state.hex(" ").upper() if state else None,
             "firmware_version": self.firmware_version,
             "error_code": decode_error_code(error),
@@ -198,6 +202,48 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
     def supports_gate(self) -> bool:
         """Only expose controls for models with a validated command map."""
         return bool(self.profile.motion_commands)
+
+    def supports_register(self, register: int) -> bool:
+        """Only expose settings declared by the selected/detected model profile."""
+        return register in (self.profile.registers or {})
+
+    async def _async_read_register(self, register: int) -> int | None:
+        """Read a single-byte register and return its value when the reply matches."""
+        for frame in await self._async_request(b"\x20\x00" + bytes((register,))):
+            for item in frame.commands:
+                if (
+                    len(item) == 9
+                    and item[:4] == b"\x20\x00\x00" + bytes((register,))
+                ):
+                    return item[8]
+        return None
+
+    async def async_set_partial_opening(self, value: int) -> None:
+        """Write F36 once and verify it by reading the register back."""
+        if not self.supports_register(36) or not 10 <= value <= 80:
+            raise HomeAssistantError("F36 must be between 10% and 80% for this controller")
+        try:
+            async with self._operation_lock:
+                state = decode_gate_state(await self._async_read_state(1))
+                if state not in ("open", "closed", "partially_open", "stopped"):
+                    raise HomeAssistantError(
+                        "F36 can only be changed while the gate is stationary"
+                    )
+                frames = await self._async_request(b"\x21\x00\x24" + bytes((value,)))
+                if any(
+                    item[:1] == b"\x21" and item[1:2] != b"\x00"
+                    for frame in frames
+                    for item in frame.commands
+                ):
+                    raise HomeAssistantError("Controller rejected the F36 change")
+                if await self._async_read_register(36) != value:
+                    raise HomeAssistantError(
+                        "F36 change could not be verified; it was not retried"
+                    )
+        except (OSError, TimeoutError) as err:
+            raise HomeAssistantError("F36 communication failed; write was not retried") from err
+        finally:
+            await self.async_request_refresh()
 
     async def _async_read_direction(self) -> str | None:
         for frame in await self._async_request(b"\x20\x00\x36"):

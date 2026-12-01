@@ -12,7 +12,13 @@ from .const import DOMAIN
 from .coordinator import CAMECRPCoordinator
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
-PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.COVER, Platform.SELECT]
+PLATFORMS = [
+    Platform.SENSOR,
+    Platform.BINARY_SENSOR,
+    Platform.COVER,
+    Platform.SELECT,
+    Platform.NUMBER,
+]
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
