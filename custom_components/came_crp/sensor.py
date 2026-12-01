@@ -2,13 +2,11 @@
 
 from __future__ import annotations
 
-from homeassistant.components.sensor import SensorEntity, SensorEntityDescription
+from homeassistant.components.sensor import SensorEntity, SensorEntityDescription, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
     ATTR_INVALID_FRAMES,
@@ -16,11 +14,28 @@ from .const import (
     ATTR_LAST_RX,
     ATTR_LAST_TX,
     ATTR_VALID_FRAMES,
-    DOMAIN,
 )
 from .coordinator import CAMECRPCoordinator
+from .diagnostics import format_error_history
+from .entity import CAMECRPEntity
 
 DESCRIPTIONS = (
+    SensorEntityDescription(
+        key="error_history",
+        name="Error history",
+        translation_key="error_history",
+        icon="mdi:history",
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    SensorEntityDescription(
+        key="opening_count",
+        name="Opening count",
+        translation_key="opening_count",
+        icon="mdi:counter",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        suggested_display_precision=0,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
     SensorEntityDescription(
         key="state_raw",
         name="Raw state reply",
@@ -75,7 +90,7 @@ async def async_setup_entry(
     )
 
 
-class CAMECRPSensor(CoordinatorEntity[CAMECRPCoordinator], SensorEntity):
+class CAMECRPSensor(CAMECRPEntity, SensorEntity):
     """Expose diagnostics without assuming undocumented state meanings."""
 
     entity_description: SensorEntityDescription
@@ -86,25 +101,35 @@ class CAMECRPSensor(CoordinatorEntity[CAMECRPCoordinator], SensorEntity):
         entry: ConfigEntry,
         description: SensorEntityDescription,
     ) -> None:
-        super().__init__(coordinator)
+        super().__init__(coordinator, entry)
         self.entity_description = description
+        self._attr_has_entity_name = description.translation_key is not None
         self._attr_unique_id = f"{entry.entry_id}_{description.key}"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.entry_id)},
-            name=str(entry.data.get("name", "CAME CRP Gate")),
-            manufacturer="CAME",
-            model=str(entry.data.get("model", "Generic CRP")),
+
+    @property
+    def available(self) -> bool:
+        return super().available and (
+            self.entity_description.key not in {"error_history", "opening_count"}
+            or self.coordinator.data.get(self.entity_description.key) is not None
         )
 
     @property
     def native_value(self):
         value = self.coordinator.data.get(self.entity_description.key)
+        if self.entity_description.key == "error_history":
+            return format_error_history(value) if value is not None else None
         if isinstance(value, (dict, list, tuple)):
             return str(value)
         return value
 
     @property
     def extra_state_attributes(self):
+        if self.entity_description.key == "error_history":
+            codes = self.coordinator.data.get("error_history")
+            return {
+                "error_codes": codes,
+                "errors": [f"E{code}" for code in codes] if codes is not None else None,
+            }
         return {
             "address": self.coordinator.address,
             "transport": self.coordinator.data.get("transport"),

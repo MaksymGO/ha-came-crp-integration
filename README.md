@@ -12,6 +12,28 @@ prototype. It supports local serial URLs, raw TCP serial bridges, and ESPHome
 `serial_proxy` URLs through `serialx`. The first device profile is ZBX7N; unknown
 controllers use the generic CRP path and expose raw identification/status data.
 
+Device information displays manufacturer CAME, discovered model, firmware
+version, and hardware revision. Model and firmware are not separate sensor
+entities; their earlier entity registry entries are retired on reload. No serial
+number is requested or exposed.
+
+Diagnostics include a current controller error binary sensor (with the numeric
+error code as an attribute), the opening maneuver counter, and error history.
+History summarizes repeated codes, for example `E8 ×4; E14 ×4`; its `error_codes`
+and `errors` attributes preserve the stored list and repetitions. There are no
+timestamps in the known history response, so chronology is not inferred.
+An empty successful history is `No errors`; unsupported/missing data is
+unavailable. The binary sensor reflects only the current error, not history.
+
+INFORMATION is read at connection time even for a manually selected model. Each
+poll reads AUTOMATION, ERROR_CODE, MANEUVERS, and ERRORS_LIST. Missing or unsupported
+diagnostic values are unavailable, never assumed to be zero.
+
+These fields were verified against read-only responses from a physical ZBX7N:
+firmware 1.3.4, hardware revision 1, current error 0, and 1374 opening maneuvers.
+Firmware byte order and the opening counter layout follow the SetUp Pro decoder;
+no motion commands or register writes are issued by diagnostics.
+
 Gate movement and register writes are not implemented yet. The ZBX7N action
 mapping still needs reliable validation on the physical controller. See
 [`custom_components/came_crp/README.md`](custom_components/came_crp/README.md)

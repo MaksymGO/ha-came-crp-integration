@@ -14,7 +14,26 @@
         }
       }
     },
-    "error": {"required": "This field is required."},
-    "abort": {"already_configured": "This connection is already configured."}
+    "error": {
+      "required": "This field is required."
+    },
+    "abort": {
+      "already_configured": "This connection is already configured."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "opening_count": {
+        "name": "Opening count"
+      },
+      "error_history": {
+        "name": "Error history"
+      }
+    },
+    "binary_sensor": {
+      "controller_error": {
+        "name": "Controller error"
+      }
+    }
   }
 }
