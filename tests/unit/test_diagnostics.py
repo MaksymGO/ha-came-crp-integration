@@ -135,6 +135,9 @@ def runtime(monkeypatch):
     update.CoordinatorEntity = CoordinatorEntity
     entries = types.ModuleType("homeassistant.config_entries")
     entries.ConfigEntry = object
+    const = types.ModuleType("homeassistant.const")
+    const.PERCENTAGE = "%"
+    monkeypatch.setitem(sys.modules, const.__name__, const)
     registry = types.ModuleType("homeassistant.helpers.device_registry")
     registry.DeviceInfo = dict
     entity = types.ModuleType("homeassistant.helpers.entity")
@@ -150,7 +153,9 @@ def runtime(monkeypatch):
     sensor.SensorEntityDescription = lambda **kwargs: types.SimpleNamespace(
         **({"translation_key": None} | kwargs)
     )
-    sensor.SensorStateClass = types.SimpleNamespace(TOTAL_INCREASING="total_increasing")
+    sensor.SensorStateClass = types.SimpleNamespace(
+        MEASUREMENT="measurement", TOTAL_INCREASING="total_increasing"
+    )
     for stub in (entries, registry, entity, platform, binary, sensor):
         monkeypatch.setitem(sys.modules, stub.__name__, stub)
     transport = types.ModuleType(f"{package_name}.transport")
@@ -203,6 +208,8 @@ def test_poll_decodes_live_values_and_does_not_keep_stale_error(runtime):
     async def request(command):
         if command == b"\x20\x00\x36":
             return [response(bytes.fromhex("20 00 00 36 1b 01 00 01 01"))]
+        if command == b"\x20\x00\x24":
+            return [response(bytes.fromhex("20 00 00 24 1b 01 0a 50 14"))]
         return [response(payloads[command[1]])]
 
     coordinator._async_request = AsyncMock(side_effect=request)
@@ -212,6 +219,7 @@ def test_poll_decodes_live_values_and_does_not_keep_stale_error(runtime):
     assert data["firmware_version"] == "1.3.4"
     assert data["error_code"] == 0
     assert data["opening_count"] == 1374
+    assert data["partial_opening_percentage"] == 20
     assert data["error_history"] == [8, 8, 8, 8, 14, 14, 14, 14]
     assert data["state_raw"] == "03 00 01 10 00"
     assert [call.args[0] for call in coordinator._async_request.await_args_list] == [
@@ -221,6 +229,7 @@ def test_poll_decodes_live_values_and_does_not_keep_stale_error(runtime):
         b"\x03\x12",
         b"\x03\x13",
         b"\x20\x00\x36",
+        b"\x20\x00\x24",
     ]
     payloads[3] = b"\x03\xff\x03"
     payloads[0x12] = b"\x03"
@@ -328,7 +337,11 @@ def test_reload_retires_only_metadata_entities_for_this_entry(runtime, monkeypat
     helpers.config_validation = types.SimpleNamespace(config_entry_only_config_schema=lambda _: {})
     const = types.ModuleType("homeassistant.const")
     const.Platform = types.SimpleNamespace(
-        SENSOR="sensor", BINARY_SENSOR="binary_sensor", COVER="cover", SELECT="select"
+        SENSOR="sensor",
+        BINARY_SENSOR="binary_sensor",
+        COVER="cover",
+        SELECT="select",
+        NUMBER="number",
     )
     monkeypatch.setitem(sys.modules, "homeassistant.helpers", helpers)
     monkeypatch.setitem(sys.modules, "homeassistant.const", const)
