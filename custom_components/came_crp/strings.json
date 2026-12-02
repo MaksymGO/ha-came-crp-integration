@@ -16,15 +16,14 @@
         "title": "Connection settings",
         "description": "Enter settings for the selected connection type.",
         "data": {
-          "serial_port": "Serial port (COM# or ttyS#)",
+          "serial_port": "Serial port (local or ESPHome proxy)",
           "baudrate": "Baud rate",
-          "transport_url": "Serial URL"
+          "transport_url": "Raw TCP serial URL"
         }
       }
     },
     "error": {
-      "required": "This field is required.",
-      "invalid_serial_port": "Enter COM12, ttyS0, or /dev/ttyS0."
+      "required": "This field is required."
     },
     "abort": {
       "already_configured": "This connection is already configured."

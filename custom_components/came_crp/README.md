@@ -13,10 +13,12 @@ workspace's `custom_components/came_crp/` directory.
 - Shared CRP frame encoder/decoder for the researched `E0` / CRC-16/A001 frame
   variant, including C2/C3 escaping and streaming frame extraction.
 - `serialx` stream transport: local serial device, raw TCP bridge (including
-  EW11 or ESPHome `uart_tcp`), and ESPHome `serial_proxy` (`esphome://`).
+  EW11 or ESPHome `uart_tcp`), and ESPHome `serial_proxy` selected through
+  Home Assistant.
 - A two-step configuration form with controller model/address before connection
-  type-specific fields. Local serial accepts COM ports or `/dev/ttyS#` plus baud;
-  raw TCP accepts a serial URL. ESPHome serial_proxy is also supported.
+  type-specific fields. The Home Assistant serial-port selector lists local
+  serial ports and ESPHome serial proxies; both use the selected baud rate. Raw
+  TCP accepts a serial URL.
 - Startup INFORMATION query (`03 10`) for all configurations, followed by
   automation, diagnostic, and F54 polling.
 - Diagnostic sensors expose raw replies and invalid frame counts.
@@ -67,15 +69,16 @@ remain diagnostics-only. Other CRP framing variants are not assumed compatible.
 ## Transport URL examples
 
 ```text
-/dev/serial/by-id/usb-...                       local serial
 socket://192.168.1.10:4001                       raw TCP serial bridge
-esphome://192.168.1.42:6053/?port_name=RS-485    ESPHome serial_proxy
 ```
 
-For an ESPHome proxy, use `serialx[esphome]`, include the proxy port name in the
-URL, and provide authentication in the URL query as supported by serialx. Raw
-TCP transports do not change UART settings remotely; configure baud/framing on
-the bridge or ESPHome YAML to match the controller.
+Choose a local UART or ESPHome serial proxy from Home Assistant's serial-port
+selector. Home Assistant supplies the ESPHome API connection and its existing
+encryption credentials. Raw TCP transports do not change UART settings remotely;
+configure baud/framing on the bridge to match the controller.
+
+Existing entries using a direct `esphome://` URL remain supported by `serialx`,
+but must include `noise_psk` in the URL when ESPHome API encryption is enabled.
 
 `uart_tcp` and `tcp_uart` are different ESPHome components. The former exposes
 a physical UART over TCP; the latter maps a TCP connection to a virtual UART.
