@@ -16,5 +16,5 @@
   "requirements": [
     "serialx[esphome]>=1.15.1"
   ],
-  "version": "0.6.1"
+  "version": "0.6.2"
 }

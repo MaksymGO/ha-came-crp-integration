@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.2](https://github.com/MaksymGO/ha-came-crp-integration/compare/v0.6.1...v0.6.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* move debug sensors to bottom of config ([#14](https://github.com/MaksymGO/ha-came-crp-integration/issues/14)) ([e81ee6a](https://github.com/MaksymGO/ha-came-crp-integration/commit/e81ee6aec478704e0d67c2047d72d43cecbdb146))
+
 ## [0.6.1](https://github.com/MaksymGO/ha-came-crp-integration/compare/v0.6.0...v0.6.1) (2026-12-02)
 
 
