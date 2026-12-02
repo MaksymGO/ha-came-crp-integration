@@ -83,7 +83,11 @@ class CAMECRPConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_connection(self, user_input=None):
         kind = self._base_config["transport_kind"]
-        entry = self._get_reconfigure_entry() if self.source == config_entries.SOURCE_RECONFIGURE else None
+        entry = (
+            self._get_reconfigure_entry()
+            if self.source == config_entries.SOURCE_RECONFIGURE
+            else None
+        )
         errors = {}
         if user_input is not None:
             if kind == "serial":
@@ -116,8 +120,7 @@ class CAMECRPConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 if entry is not None:
                     new_unique_id = f"{url}|{config[CONF_DEVICE_ADDRESS]}"
                     if any(
-                        other.entry_id != entry.entry_id
-                        and other.unique_id == new_unique_id
+                        other.entry_id != entry.entry_id and other.unique_id == new_unique_id
                         for other in self.hass.config_entries.async_entries(DOMAIN)
                     ):
                         errors["base"] = "already_configured"
@@ -136,9 +139,7 @@ class CAMECRPConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if kind == "serial":
             default_port = None
             if entry is not None and entry.data.get("transport_kind") == "serial":
-                default_port = entry.data.get(
-                    "transport_url", entry.data.get("serial_port")
-                )
+                default_port = entry.data.get("transport_url", entry.data.get("serial_port"))
             serial_key = (
                 vol.Required("serial_port", default=default_port)
                 if default_port
@@ -161,9 +162,5 @@ class CAMECRPConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             default_url = "socket://10.21.30.50:6638"
             if entry is not None and entry.data.get("transport_kind") == "tcp":
                 default_url = entry.data.get("transport_url", default_url)
-            schema = vol.Schema(
-                {vol.Required("transport_url", default=default_url): str}
-            )
-        return self.async_show_form(
-            step_id="connection", data_schema=schema, errors=errors
-        )
+            schema = vol.Schema({vol.Required("transport_url", default=default_url): str})
+        return self.async_show_form(step_id="connection", data_schema=schema, errors=errors)
