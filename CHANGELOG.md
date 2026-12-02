@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/MaksymGO/ha-came-crp-integration/compare/v0.4.0...v0.5.0) (2026-12-02)
+
+
+### Features
+
+* Add serial port selector for ESPHome proxies ([578c68d](https://github.com/MaksymGO/ha-came-crp-integration/commit/578c68d12e2e165ff226067d865a2324b3a784db))
+
 ## [0.4.0](https://github.com/MaksymGO/ha-came-crp-integration/compare/v0.3.0...v0.4.0) (2026-12-02)
 
 
