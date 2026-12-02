@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.1](https://github.com/MaksymGO/ha-came-crp-integration/compare/v0.6.0...v0.6.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* run release PR checks with dedicated token ([1a81f87](https://github.com/MaksymGO/ha-came-crp-integration/commit/1a81f87b4f6b811418c558b1d2db7af91f20aaaf))
+* run release PR checks with dedicated token ([02bdf93](https://github.com/MaksymGO/ha-came-crp-integration/commit/02bdf9309f471519a12dc1c97b6a412ba95db337))
+
 ## [0.6.0](https://github.com/MaksymGO/ha-came-crp-integration/compare/v0.5.0...v0.6.0) (2026-12-02)
 
 
