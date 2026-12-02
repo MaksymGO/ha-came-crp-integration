@@ -10,8 +10,10 @@ Read the repository-level `AGENTS.md` before changing tests.
   expose the button but not the full gate cover or unsupported settings.
 - Test command guards and ensure a timeout never causes a second motion command
   or register write.
-- Prefer the existing lightweight Home Assistant stubs and fixtures. Keep
-  tests deterministic and offline; hardware interaction belongs in a separate,
-  explicitly authorized manual procedure.
+- Use the official `pytest-homeassistant` fixtures and real Home Assistant
+  classes. Mock the integration's I/O boundary instead of fabricating
+  Home Assistant modules or entity classes.
+- Keep tests deterministic and offline; hardware interaction belongs in a
+  separate, explicitly authorized manual procedure.
 - When changing fixtures, preserve cases for missing responses, unknown values,
   unsupported registers, and malformed frames.

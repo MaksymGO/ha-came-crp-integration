@@ -4,28 +4,14 @@ from __future__ import annotations
 
 import asyncio
 import importlib
-import importlib.util
-import sys
 import types
 from dataclasses import replace
-from pathlib import Path
 from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-COMPONENT = Path(__file__).resolve().parents[2] / "custom_components/came_crp"
-
-
-def load_helper(name):
-    spec = importlib.util.spec_from_file_location(name, COMPONENT / f"{name}.py")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    spec.loader.exec_module(module)
-    return module
-
-
-diagnostics = load_helper("diagnostics")
-protocol = load_helper("protocol")
+diagnostics = importlib.import_module("custom_components.came_crp.diagnostics")
+protocol = importlib.import_module("custom_components.came_crp.protocol")
 INFO = bytes.fromhex("03 00 10 01 04 00 00 03 01 04 00 00 00 01")
 STATE = bytes.fromhex("03 00 01 10 00")
 ERROR = bytes.fromhex("03 00 03 00")
@@ -92,87 +78,30 @@ def test_empty_history_and_unknown_error_codes():
 
 
 @pytest.fixture
-def runtime(monkeypatch):
-    """Exercise coordinator logic offline with a minimal HA coordinator shell."""
-    package_name = "came_crp_diagnostics_runtime"
-    package = types.ModuleType(package_name)
-    package.__path__ = [str(COMPONENT)]
-    monkeypatch.setitem(sys.modules, package_name, package)
-
-    class Coordinator:
-        def __class_getitem__(cls, item):
-            return cls
-
-        async def async_request_refresh(self):
-            pass
-
-        def __init__(self, *args, **kwargs):
-            self.data = None
-            self.last_update_success = True
-
-    core = types.ModuleType("homeassistant.core")
-    exceptions = types.ModuleType("homeassistant.exceptions")
-    exceptions.HomeAssistantError = type("HomeAssistantError", (Exception,), {})
-    monkeypatch.setitem(sys.modules, exceptions.__name__, exceptions)
-    core.HomeAssistant = object
-    update = types.ModuleType("homeassistant.helpers.update_coordinator")
-    update.DataUpdateCoordinator = Coordinator
-    update.UpdateFailed = type("UpdateFailed", (Exception,), {})
-    monkeypatch.setitem(sys.modules, "homeassistant.core", core)
-    monkeypatch.setitem(sys.modules, "homeassistant.helpers.update_coordinator", update)
-
-    class CoordinatorEntity:
-        def __class_getitem__(cls, item):
-            return cls
-
-        def __init__(self, coordinator):
-            self.coordinator = coordinator
-
-        @property
-        def available(self):
-            return self.coordinator.last_update_success
-
-    update.CoordinatorEntity = CoordinatorEntity
-    entries = types.ModuleType("homeassistant.config_entries")
-    entries.ConfigEntry = object
-    const = types.ModuleType("homeassistant.const")
-    const.PERCENTAGE = "%"
-    monkeypatch.setitem(sys.modules, const.__name__, const)
-    registry = types.ModuleType("homeassistant.helpers.device_registry")
-    registry.DeviceInfo = dict
-    entity = types.ModuleType("homeassistant.helpers.entity")
-    entity.EntityCategory = types.SimpleNamespace(DIAGNOSTIC="diagnostic", CONFIG="config")
-    platform = types.ModuleType("homeassistant.helpers.entity_platform")
-    platform.AddEntitiesCallback = object
-    binary = types.ModuleType("homeassistant.components.binary_sensor")
-    binary.BinarySensorEntity = type("BinarySensorEntity", (), {})
-    binary.BinarySensorDeviceClass = types.SimpleNamespace(PROBLEM="problem")
-    sensor = types.ModuleType("homeassistant.components.sensor")
-    sensor.SensorDeviceClass = types.SimpleNamespace(ENUM="enum")
-    sensor.SensorEntity = type("SensorEntity", (), {})
-    sensor.SensorEntityDescription = lambda **kwargs: types.SimpleNamespace(
-        **({"translation_key": None} | kwargs)
+def runtime(hass, monkeypatch):
+    """Use Home Assistant's real coordinator and entity classes in tests."""
+    module = importlib.import_module("custom_components.came_crp.coordinator")
+    monkeypatch.setattr(
+        module,
+        "CRPTransport",
+        lambda *args: types.SimpleNamespace(
+            async_connect=AsyncMock(), async_close=AsyncMock(), async_write=AsyncMock()
+        ),
     )
-    sensor.SensorStateClass = types.SimpleNamespace(
-        MEASUREMENT="measurement", TOTAL_INCREASING="total_increasing"
-    )
-    for stub in (entries, registry, entity, platform, binary, sensor):
-        monkeypatch.setitem(sys.modules, stub.__name__, stub)
-    transport = types.ModuleType(f"{package_name}.transport")
-    transport.CRPTransport = lambda *args: types.SimpleNamespace(
-        async_connect=AsyncMock(), async_close=AsyncMock(), async_write=AsyncMock()
-    )
-    monkeypatch.setitem(sys.modules, transport.__name__, transport)
-    module = importlib.import_module(f"{package_name}.coordinator")
-    yield module
-    for name in list(sys.modules):
-        if name.startswith(f"{package_name}."):
-            monkeypatch.delitem(sys.modules, name)
+
+    class Runtime:
+        def __getattr__(self, name):
+            return getattr(module, name)
+
+    runtime = Runtime()
+    runtime.hass = hass
+    return runtime
 
 
 def make_coordinator(runtime, model="auto"):
     return runtime.CAMECRPCoordinator(
-        object(), {"transport_url": "socket://test:6638", "baudrate": 38400, "model": model}
+        runtime.hass,
+        {"transport_url": "socket://test:6638", "baudrate": 38400, "model": model},
     )
 
 
@@ -191,17 +120,17 @@ def response(command, counter=0):
 
 
 @pytest.mark.parametrize("model", ["auto", "zbx7n", "manual-model"])
-def test_information_read_for_auto_and_manual_models(runtime, model):
+async def test_information_read_for_auto_and_manual_models(runtime, model):
     coordinator = make_coordinator(runtime, model)
     coordinator._async_request = AsyncMock(return_value=[response(INFO)])
-    asyncio.run(coordinator.async_connect())
+    await coordinator.async_connect()
     coordinator._async_request.assert_awaited_once_with(b"\x03\x10")
     assert coordinator.firmware_version == "1.3.4"
     assert coordinator.hardware_version == "1"
     assert coordinator.model_name == ("manual-model" if model == "manual-model" else "ZBX7N")
 
 
-def test_poll_decodes_live_values_and_does_not_keep_stale_error(runtime):
+async def test_poll_decodes_live_values_and_does_not_keep_stale_error(runtime):
     coordinator = make_coordinator(runtime)
     payloads = {0x10: INFO, 1: STATE, 3: ERROR, 0x12: MANEUVERS, 0x13: ERROR_HISTORY}
 
@@ -213,7 +142,7 @@ def test_poll_decodes_live_values_and_does_not_keep_stale_error(runtime):
         return [response(payloads[command[1]])]
 
     coordinator._async_request = AsyncMock(side_effect=request)
-    data = asyncio.run(coordinator._async_update_data())
+    data = await coordinator._async_update_data()
     assert data["available"] is True
     assert data["model"] == "ZBX7N"
     assert data["firmware_version"] == "1.3.4"
@@ -234,14 +163,14 @@ def test_poll_decodes_live_values_and_does_not_keep_stale_error(runtime):
     payloads[3] = b"\x03\xff\x03"
     payloads[0x12] = b"\x03"
     payloads[0x13] = b"\x03\xff\x13"
-    data = asyncio.run(coordinator._async_update_data())
+    data = await coordinator._async_update_data()
     assert data["available"] is True
     assert data["error_code"] is None
     assert data["opening_count"] is None
     assert data["error_history"] is None
 
 
-def test_request_rejects_echo_other_address_and_late_response(runtime):
+async def test_request_rejects_echo_other_address_and_late_response(runtime):
     coordinator = make_coordinator(runtime)
     matching = response(ERROR)
     rejected = [
@@ -257,10 +186,10 @@ def test_request_rejects_echo_other_address_and_late_response(runtime):
         coordinator._rx_frames.extend([*rejected, matching])
 
     coordinator._async_receive = receive
-    assert asyncio.run(coordinator._async_request(b"\x03\x03")) == [matching]
+    assert await coordinator._async_request(b"\x03\x03") == [matching]
 
 
-def test_error_entity_current_error_unknown_and_disconnection(runtime):
+async def test_error_entity_current_error_unknown_and_disconnection(runtime):
     binary = importlib.import_module(f"{runtime.__package__}.binary_sensor")
     coordinator = make_coordinator(runtime)
     entry = types.SimpleNamespace(entry_id="gate", data={"name": "Front gate"})
@@ -279,7 +208,7 @@ def test_error_entity_current_error_unknown_and_disconnection(runtime):
     assert sensor.available is False
 
 
-def test_device_metadata_uses_discovered_model_and_version(runtime):
+async def test_device_metadata_uses_discovered_model_and_version(runtime):
     entity = importlib.import_module(f"{runtime.__package__}.entity")
     coordinator = make_coordinator(runtime)
     coordinator.model_name = "ZBX7N"
@@ -295,7 +224,7 @@ def test_device_metadata_uses_discovered_model_and_version(runtime):
     assert "serial_number" not in device
 
 
-def test_history_entity_and_metadata_sensor_removal(runtime):
+async def test_history_entity_and_metadata_sensor_removal(runtime):
     sensors = importlib.import_module(f"{runtime.__package__}.sensor")
     descriptions = {description.key: description for description in sensors.DESCRIPTIONS}
     assert "model" not in descriptions
@@ -320,52 +249,33 @@ def test_history_entity_and_metadata_sensor_removal(runtime):
     assert history.extra_state_attributes == {"error_codes": None, "errors": None}
 
 
-def test_reload_retires_only_metadata_entities_for_this_entry(runtime, monkeypatch):
-    helpers = types.ModuleType("homeassistant.helpers")
-    registry = types.SimpleNamespace(
-        entities={
-            "sensor.gate_model": types.SimpleNamespace(config_entry_id="gate"),
-            "sensor.gate_firmware": types.SimpleNamespace(config_entry_id="gate"),
-            "sensor.gate_valid_frames": types.SimpleNamespace(config_entry_id="gate"),
-        },
-        async_get_entity_id=Mock(
-            side_effect=["sensor.gate_model", "sensor.gate_firmware", "sensor.gate_valid_frames"]
-        ),
-        async_remove=Mock(),
-    )
-    helpers.entity_registry = types.SimpleNamespace(async_get=lambda hass: registry)
-    helpers.config_validation = types.SimpleNamespace(config_entry_only_config_schema=lambda _: {})
-    const = types.ModuleType("homeassistant.const")
-    const.Platform = types.SimpleNamespace(
-        SENSOR="sensor",
-        BINARY_SENSOR="binary_sensor",
-        COVER="cover",
-        BUTTON="button",
-        SELECT="select",
-        NUMBER="number",
-    )
-    monkeypatch.setitem(sys.modules, "homeassistant.helpers", helpers)
-    monkeypatch.setitem(sys.modules, "homeassistant.const", const)
-    entrypoint = types.ModuleType(f"{runtime.__package__}.entrypoint")
-    entrypoint.__package__ = runtime.__package__
-    exec(
-        compile((COMPONENT / "__init__.py").read_text(), "__init__.py", "exec"), entrypoint.__dict__
-    )
-    entry = types.SimpleNamespace(entry_id="gate")
-    entrypoint._remove_metadata_sensors(object(), entry)
-    assert registry.async_remove.call_args_list == [
-        (("sensor.gate_model",),),
-        (("sensor.gate_firmware",),),
-    ]
-    registry.entities["sensor.gate_model"].config_entry_id = "other"
-    registry.async_get_entity_id = Mock(side_effect=["sensor.gate_model", None])
-    registry.async_remove.reset_mock()
-    entrypoint._remove_metadata_sensors(object(), entry)
-    registry.async_remove.assert_not_called()
+async def test_reload_retires_only_metadata_entities_for_this_entry(runtime, hass):
+    from homeassistant.helpers import entity_registry as er
+    from pytest_homeassistant.common import MockConfigEntry
 
-    registry.async_get_entity_id = Mock(return_value="sensor.gate_valid_frames")
-    entrypoint._remove_valid_frame_sensor(object(), entry)
-    registry.async_remove.assert_called_once_with("sensor.gate_valid_frames")
+    entry = MockConfigEntry(domain="came_crp", data={})
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    for key in ("model", "firmware_version", "valid_frames"):
+        registry.async_get_or_create(
+            "sensor", "came_crp", f"{entry.entry_id}_{key}", config_entry=entry
+        )
+
+    entrypoint = importlib.import_module("custom_components.came_crp")
+    entrypoint._remove_metadata_sensors(hass, entry)
+    assert registry.async_get_entity_id("sensor", "came_crp", f"{entry.entry_id}_model") is None
+    assert (
+        registry.async_get_entity_id("sensor", "came_crp", f"{entry.entry_id}_firmware_version")
+        is None
+    )
+    assert (
+        registry.async_get_entity_id("sensor", "came_crp", f"{entry.entry_id}_valid_frames")
+        is not None
+    )
+    entrypoint._remove_valid_frame_sensor(hass, entry)
+    assert (
+        registry.async_get_entity_id("sensor", "came_crp", f"{entry.entry_id}_valid_frames") is None
+    )
 
 
 @pytest.mark.parametrize(
@@ -382,7 +292,7 @@ def test_reload_retires_only_metadata_entities_for_this_entry(runtime, monkeypat
         (0, None),
     ],
 )
-def test_gate_state_from_controller(runtime, code, expected):
+async def test_gate_state_from_controller(runtime, code, expected):
     gate = importlib.import_module(f"{runtime.__package__}.gate")
     assert gate.decode_gate_state(bytes([3, 0, 1, code, 0])) == expected
     assert gate.decode_gate_state(bytes([3, 255, 1, code, 0])) is None
@@ -390,41 +300,41 @@ def test_gate_state_from_controller(runtime, code, expected):
     assert gate.decode_gate_state(b"\x03\x00\x01\x10") is None
 
 
-def test_gate_controls_use_exact_verified_commands_and_refresh(runtime):
+async def test_gate_controls_use_exact_verified_commands_and_refresh(runtime):
     coordinator = make_coordinator(runtime, "zbx7n")
     coordinator._async_request = AsyncMock(return_value=[response(b"\x10\x00")])
     coordinator.async_request_refresh = AsyncMock()
     for action, command in (("open", b"\x10\x02"), ("close", b"\x10\x05"), ("stop", b"\x01")):
         coordinator._async_request.return_value = [response(command[:1] + b"\x00")]
-        asyncio.run(coordinator.async_gate_command(action))
+        await coordinator.async_gate_command(action)
         coordinator._async_request.assert_awaited_with(command)
     assert coordinator._async_request.await_count == 3
     assert coordinator.async_request_refresh.await_count == 3
 
 
 @pytest.mark.parametrize("reply", [[], [b"\x10\xff"], [b"\x03\x00\x01\x10\x00"]])
-def test_gate_command_requires_ack_without_retry(runtime, reply):
+async def test_gate_command_requires_ack_without_retry(runtime, reply):
     coordinator = make_coordinator(runtime, "zbx7n")
     coordinator._async_request = AsyncMock(return_value=[response(item) for item in reply])
     coordinator.async_request_refresh = AsyncMock()
     with pytest.raises(Exception, match="not acknowledged"):
-        asyncio.run(coordinator.async_gate_command("open"))
+        await coordinator.async_gate_command("open")
     coordinator._async_request.assert_awaited_once_with(b"\x10\x02")
     coordinator.async_request_refresh.assert_awaited_once()
 
 
-def test_gate_timeout_does_not_repeat_or_claim_movement(runtime):
+async def test_gate_timeout_does_not_repeat_or_claim_movement(runtime):
     coordinator = make_coordinator(runtime, "zbx7n")
     coordinator.data = {"available": True, "gate_state": "closed"}
     coordinator._async_request = AsyncMock(side_effect=TimeoutError())
     coordinator.async_request_refresh = AsyncMock()
     with pytest.raises(Exception, match="not retried"):
-        asyncio.run(coordinator.async_gate_command("open"))
+        await coordinator.async_gate_command("open")
     assert coordinator._async_request.await_count == 1
     assert coordinator.data["gate_state"] == "closed"
 
 
-def test_unknown_profile_cannot_move_or_write(runtime):
+async def test_unknown_profile_cannot_move_or_write(runtime):
     coordinator = make_coordinator(runtime, "generic")
     coordinator._async_request = AsyncMock()
     for operation in (
@@ -432,12 +342,12 @@ def test_unknown_profile_cannot_move_or_write(runtime):
         coordinator.async_set_direction("right"),
     ):
         with pytest.raises(Exception, match="[Uu]nsupported"):
-            asyncio.run(operation)
+            await operation
     coordinator._async_request.assert_not_awaited()
 
 
 @pytest.mark.parametrize("option, value", [("left", 0), ("right", 1)])
-def test_direction_write_matches_original_app_serializer_and_readback(runtime, option, value):
+async def test_direction_write_matches_original_app_serializer_and_readback(runtime, option, value):
     coordinator = make_coordinator(runtime, "zbx7n")
     coordinator.async_request_refresh = AsyncMock()
     coordinator._async_request = AsyncMock(
@@ -447,7 +357,7 @@ def test_direction_write_matches_original_app_serializer_and_readback(runtime, o
             [response(bytes.fromhex("20 00 00 36 1b 01 00 01") + bytes([value]))],
         ]
     )
-    asyncio.run(coordinator.async_set_direction(option))
+    await coordinator.async_set_direction(option)
     assert [call.args[0] for call in coordinator._async_request.await_args_list] == [
         b"\x03\x01",
         b"\x21\x00\x36" + bytes([value]),
@@ -460,19 +370,19 @@ def test_direction_write_matches_original_app_serializer_and_readback(runtime, o
     "state",
     [b"\x03\x00\x01\x20\x00", b"\x03\x00\x01\x21\x00", b"\x03\xff\x01", b"\x03\x00\x01\xff\x00"],
 )
-def test_direction_change_rejects_movement_or_unknown_state(runtime, state):
+async def test_direction_change_rejects_movement_or_unknown_state(runtime, state):
     coordinator = make_coordinator(runtime, "zbx7n")
     coordinator.async_request_refresh = AsyncMock()
     coordinator._async_request = AsyncMock(return_value=[response(state)])
     with pytest.raises(Exception, match="stationary"):
-        asyncio.run(coordinator.async_set_direction("left"))
+        await coordinator.async_set_direction("left")
     coordinator._async_request.assert_awaited_once_with(b"\x03\x01")
 
 
 @pytest.mark.parametrize(
     "readback", [[], [bytes.fromhex("20 00 00 36 1b 01 00 01 00")], [b"\x20\xf0\x00\x36"]]
 )
-def test_direction_must_be_verified_without_retry(runtime, readback):
+async def test_direction_must_be_verified_without_retry(runtime, readback):
     coordinator = make_coordinator(runtime, "zbx7n")
     coordinator.async_request_refresh = AsyncMock()
     coordinator._async_request = AsyncMock(
@@ -483,26 +393,11 @@ def test_direction_must_be_verified_without_retry(runtime, readback):
         ]
     )
     with pytest.raises(Exception, match="could not be verified"):
-        asyncio.run(coordinator.async_set_direction("right"))
+        await coordinator.async_set_direction("right")
     assert coordinator._async_request.await_count == 3
 
 
-def test_cover_and_select_entities(runtime, monkeypatch):
-    from enum import IntFlag
-
-    class Feature(IntFlag):
-        OPEN = 1
-        CLOSE = 2
-        STOP = 4
-
-    cover_stub = types.ModuleType("homeassistant.components.cover")
-    cover_stub.CoverEntity = type("CoverEntity", (), {})
-    cover_stub.CoverDeviceClass = types.SimpleNamespace(GATE="gate")
-    cover_stub.CoverEntityFeature = Feature
-    select_stub = types.ModuleType("homeassistant.components.select")
-    select_stub.SelectEntity = type("SelectEntity", (), {})
-    monkeypatch.setitem(sys.modules, cover_stub.__name__, cover_stub)
-    monkeypatch.setitem(sys.modules, select_stub.__name__, select_stub)
+async def test_cover_and_select_entities(runtime):
     cover = importlib.import_module(f"{runtime.__package__}.cover")
     select = importlib.import_module(f"{runtime.__package__}.select")
     coordinator = make_coordinator(runtime, "zbx7n")
@@ -527,15 +422,15 @@ def test_cover_and_select_entities(runtime, monkeypatch):
         assert entity.is_closing is closing
         assert entity.current_cover_position == position
         assert direction.current_option == "right"
-    asyncio.run(entity.async_open_cover())
-    asyncio.run(entity.async_close_cover())
-    asyncio.run(entity.async_stop_cover())
+    await entity.async_open_cover()
+    await entity.async_close_cover()
+    await entity.async_stop_cover()
     assert [call.args[0] for call in coordinator.async_gate_command.await_args_list] == [
         "open",
         "close",
         "stop",
     ]
-    asyncio.run(direction.async_select_option("left"))
+    await direction.async_select_option("left")
     coordinator.async_set_direction.assert_awaited_once_with("left")
     coordinator.data = {"available": False, "gate_state": "closed", "direction": "right"}
     assert entity.available is False
@@ -544,16 +439,16 @@ def test_cover_and_select_entities(runtime, monkeypatch):
     assert direction.available is False
     for platform in (cover, select):
         add = Mock()
-        asyncio.run(platform.async_setup_entry(object(), entry, add))
+        await platform.async_setup_entry(object(), entry, add)
         add.assert_called_once()
         coordinator.profile = runtime.PROFILES["generic"]
         add.reset_mock()
-        asyncio.run(platform.async_setup_entry(object(), entry, add))
+        await platform.async_setup_entry(object(), entry, add)
         add.assert_not_called()
         coordinator.profile = runtime.PROFILES["zbx7n"]
 
 
-def test_poll_and_gate_commands_do_not_interleave(runtime):
+async def test_poll_and_gate_commands_do_not_interleave(runtime):
     async def scenario():
         coordinator = make_coordinator(runtime, "zbx7n")
         entered = asyncio.Event()
@@ -583,10 +478,10 @@ def test_poll_and_gate_commands_do_not_interleave(runtime):
         await asyncio.gather(polling, moving)
         assert timeline == ["poll start", "poll end", "10 02"]
 
-    asyncio.run(scenario())
+    await scenario()
 
 
-def test_receive_skips_echo_late_and_corrupt_frames_then_returns_promptly(runtime):
+async def test_receive_skips_echo_late_and_corrupt_frames_then_returns_promptly(runtime):
     coordinator = make_coordinator(runtime, "zbx7n")
     coordinator.counter = 255
     stale = protocol.encode_request(
@@ -604,7 +499,7 @@ def test_receive_skips_echo_late_and_corrupt_frames_then_returns_promptly(runtim
             valid[4:],
         ]
     )
-    frames = asyncio.run(coordinator._async_request(b"\x03\x03"))
+    frames = await coordinator._async_request(b"\x03\x03")
     assert len(frames) == 1
     assert list(frames[0].commands) == [ERROR]
     assert coordinator.invalid_frames == 1
