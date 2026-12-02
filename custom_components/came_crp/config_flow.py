@@ -45,10 +45,6 @@ class CAMECRPConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     default=data.get("scan_interval", DEFAULT_SCAN_INTERVAL),
                 ): vol.In({1: "1 second", 2: "2 seconds", 5: "5 seconds", 10: "10 seconds"}),
                 vol.Required(
-                    CONF_DEBUG_SENSORS,
-                    default=data.get(CONF_DEBUG_SENSORS, False),
-                ): bool,
-                vol.Required(
                     "transport_kind",
                     default=(
                         data.get("transport_kind")
@@ -61,6 +57,10 @@ class CAMECRPConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         "tcp": "Raw TCP Bridge",
                     }
                 ),
+                vol.Required(
+                    CONF_DEBUG_SENSORS,
+                    default=data.get(CONF_DEBUG_SENSORS, False),
+                ): bool,
             }
         )
 
