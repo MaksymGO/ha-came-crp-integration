@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.6.0](https://github.com/MaksymGO/ha-came-crp-integration/compare/v0.5.0...v0.6.0) (2026-12-02)
+
+
+### Features
+
+* add reconfigure and optional debug sensors ([9225a38](https://github.com/MaksymGO/ha-came-crp-integration/commit/9225a38415717b40ec362e11d4644180d4eda75f))
+* add reconfigure and optional debug sensors ([c70ab88](https://github.com/MaksymGO/ha-came-crp-integration/commit/c70ab88771e115c6a48601a3d2ce7b76158cc073))
+
+
+### Bug Fixes
+
+* sort sensor imports for ruff ([910f6eb](https://github.com/MaksymGO/ha-came-crp-integration/commit/910f6eb72f176b0a6b4461db7066b833d445ad1b))
+
 ## [0.5.0](https://github.com/MaksymGO/ha-came-crp-integration/compare/v0.4.0...v0.5.0) (2026-12-02)
 
 
