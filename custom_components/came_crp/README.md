@@ -18,7 +18,11 @@ workspace's `custom_components/came_crp/` directory.
 - A two-step configuration form with controller model/address before connection
   type-specific fields. The Home Assistant serial-port selector lists local
   serial ports and ESPHome serial proxies; both use the selected baud rate. Raw
-  TCP accepts a serial URL.
+  TCP accepts a serial URL. The selected endpoint is stored in Home Assistant's
+  standard `port` field so the Serial panel can attribute the port to this entry.
+- The setup and reconfigure forms include an optional `Debug sensors` checkbox.
+  It is off by default; when enabled, it adds raw state, last valid frame, last
+  transmitted/received frames, decoded commands, and invalid-frame sensors.
 - Startup INFORMATION query (`03 10`) for all configurations, followed by
   automation, diagnostic, and F54 polling.
 - Diagnostic sensors expose raw replies and invalid frame counts.

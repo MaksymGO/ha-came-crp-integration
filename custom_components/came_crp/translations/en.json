@@ -9,7 +9,20 @@
           "model": "Controller model",
           "device_address": "CRP address",
           "transport_kind": "Connection type",
-          "scan_interval": "Polling interval"
+          "scan_interval": "Polling interval",
+          "debug_sensors": "Debug sensors"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure CAME CRP Gate",
+        "description": "Update the controller, connection, and diagnostic settings.",
+        "data": {
+          "name": "Name",
+          "model": "Controller model",
+          "device_address": "CRP address",
+          "transport_kind": "Connection type",
+          "scan_interval": "Polling interval",
+          "debug_sensors": "Debug sensors"
         }
       },
       "connection": {
@@ -23,7 +36,8 @@
       }
     },
     "error": {
-      "required": "This field is required."
+      "required": "This field is required.",
+      "already_configured": "This port and CRP address are already configured."
     },
     "abort": {
       "already_configured": "This connection is already configured."
