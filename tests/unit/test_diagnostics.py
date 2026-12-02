@@ -340,6 +340,7 @@ def test_reload_retires_only_metadata_entities_for_this_entry(runtime, monkeypat
         SENSOR="sensor",
         BINARY_SENSOR="binary_sensor",
         COVER="cover",
+        BUTTON="button",
         SELECT="select",
         NUMBER="number",
     )
