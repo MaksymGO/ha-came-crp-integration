@@ -15,11 +15,11 @@ from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import (
-    CONF_DEBUG_SENSORS,
     ATTR_INVALID_FRAMES,
     ATTR_LAST_COMMANDS,
     ATTR_LAST_RX,
     ATTR_LAST_TX,
+    CONF_DEBUG_SENSORS,
 )
 from .coordinator import CAMECRPCoordinator
 from .diagnostics import format_error_history
