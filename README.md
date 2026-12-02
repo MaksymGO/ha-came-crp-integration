@@ -1,3 +1,5 @@
+[![Stand With Ukraine](https://raw.githubusercontent.com/vshymanskyy/StandWithUkraine/main/banner-direct-team.svg)](https://stand-with-ukraine.pp.ua)
+
 # CAME CRP Home Assistant integration
 
 Custom Home Assistant integration for CAME gate controllers that communicate
