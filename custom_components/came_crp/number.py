@@ -22,8 +22,6 @@ PARTIAL_OPENING_DESCRIPTION = NumberEntityDescription(
     native_unit_of_measurement=PERCENTAGE,
     entity_category=EntityCategory.CONFIG,
     icon="mdi:gate-open",
-    native_min_value=10,
-    native_max_value=80,
     native_step=1,
     mode=NumberMode.SLIDER,
 )
@@ -52,13 +50,34 @@ class CAMECRPPartialOpening(CAMECRPEntity, NumberEntity):
         return (
             super().available
             and self.coordinator.supports_register(36)
+            and self.native_min_value is not None
+            and self.native_max_value is not None
             and self.native_value is not None
         )
 
     @property
+    def native_min_value(self) -> int | None:
+        value = self.coordinator.data.get("partial_opening_min")
+        return value if isinstance(value, int) else None
+
+    @property
+    def native_max_value(self) -> int | None:
+        value = self.coordinator.data.get("partial_opening_max")
+        return value if isinstance(value, int) else None
+
+    @property
     def native_value(self) -> int | None:
         value = self.coordinator.data.get("partial_opening_percentage")
-        return value if isinstance(value, int) and 10 <= value <= 80 else None
+        minimum = self.native_min_value
+        maximum = self.native_max_value
+        return (
+            value
+            if isinstance(value, int)
+            and minimum is not None
+            and maximum is not None
+            and minimum <= value <= maximum
+            else None
+        )
 
     async def async_set_native_value(self, value: float) -> None:
         await self.coordinator.async_set_partial_opening(int(value))

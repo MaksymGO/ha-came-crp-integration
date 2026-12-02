@@ -8,8 +8,10 @@ over the CAME Remote Protocol (CRP).
 ## Development status
 
 The current `develop` branch supports gate control, controller settings, and diagnostics. It supports local serial URLs, raw TCP serial bridges, and ESPHome
-`serial_proxy` URLs through `serialx`. The first device profile is ZBX7N; unknown
-controllers use the generic CRP path and expose raw identification/status data.
+`serial_proxy` URLs through `serialx`. ZBX7N is the first full gate-control
+profile. Additional controller profiles expose the partial-open action only
+when CAME's CRPServices table lists it; unknown controllers remain on the
+generic CRP diagnostics path.
 
 Device information displays manufacturer CAME, discovered model, firmware
 version, and hardware revision. Model and firmware are not separate sensor
@@ -53,9 +55,20 @@ The controller's correctly configured F54 governs direction; commands and states
 are not swapped according to its value.
 
 For profiles that list register 36, **Partial opening (F36)** reads the current
-percentage and allows setting it from 10% to 80% for the verified ZBX7N controller.
-Changes are available only while the gate is stationary, are sent once, and are
-verified by reading F36 back from the controller.
+percentage and the allowed range from the controller. The verified ZBX7N reports
+a range of 10% to 80%. Changes are available only while the gate is stationary,
+are checked against the freshly read range, sent once, and verified by reading
+F36 back from the controller.
+
+The **Partial open** button uses CRP command `10 04` (`OPEN_PARTIAL`) and is
+offered for every controller whose CRPServices profile lists command ID 4. The
+button requires the gate to be closed or stopped when its state is decoded; the
+command is sent once and is not retried. ZBX7N is physically verified. The
+support table and CRP protocol findings are documented in
+[`docs/crp-protocol.md`](docs/crp-protocol.md); the other listed models are
+based on CAME's model table and have not been physically tested yet. The button
+uses the controller's saved partial-open configuration; only ZBX7N currently
+exposes F36 as a configurable percentage.
 
 State polling defaults to every 2 seconds and can be set to 1, 2, 5, or 10 seconds, with an immediate refresh after a command.
 Each command/write is sent once, without automatic retries. Acknowledgment means

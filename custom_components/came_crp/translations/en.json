@@ -64,6 +64,11 @@
         "name": "Gate"
       }
     },
+    "button": {
+      "partial_open": {
+        "name": "Partial open"
+      }
+    },
     "select": {
       "opening_direction": {
         "name": "Opening direction (F54)",

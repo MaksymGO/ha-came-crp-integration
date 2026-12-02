@@ -10,9 +10,10 @@ class ModelProfile:
     key: str
     name: str
     board_id: int | None = None
+    automation_class: int | None = None
     # Register meanings are model-specific. Empty means we have no validated map.
     registers: dict[int, str] | None = None
-    # Motion commands are enabled only for a validated model profile.
+    # Only actions explicitly mapped for this model are enabled.
     motion_commands: dict[str, bytes] | None = None
     detection_tokens: tuple[bytes, ...] = ()
 
@@ -22,6 +23,7 @@ PROFILES: dict[str, ModelProfile] = {
     "zbx7n": ModelProfile(
         "zbx7n",
         "ZBX7N",
+        automation_class=1,
         board_id=4,
         registers={
             1: "enablestop",
@@ -54,25 +56,58 @@ PROFILES: dict[str, ModelProfile] = {
             76: "decodetype",
             77: "motortype",
         },
-        motion_commands={"open": b"\x10\x02", "close": b"\x10\x05", "stop": b"\x01"},
+        motion_commands={
+            "open": b"\x10\x02",
+            "partial_open": b"\x10\x04",
+            "close": b"\x10\x05",
+            "stop": b"\x01",
+        },
         detection_tokens=(b"ZBX7N", b"ZBX7"),
     ),
 }
+
+# CAME CRPServices 2.8.3 AllowedCommands table includes command ID 4
+# (openpartial) for these automation class/board pairs. Other commands remain
+# disabled until their behavior has been validated separately.
+PARTIAL_OPEN_PROFILES = {
+    "zbke": ("ZBKE", 1, 1),
+    "zn7": ("ZN7", 1, 2),
+    "zn7v": ("ZN7V", 1, 3),
+    "zbkn": ("ZBKN", 1, 5),
+    "zn8": ("ZN8", 1, 6),
+    "zm3": ("ZM3", 2, 2),
+    "zl65": ("ZL65", 2, 3),
+    "zlj24": ("ZLJ24", 2, 1),
+    "zl57": ("ZL57", 3, 1),
+    "zlb30b": ("ZLB30B", 4, 5),
+    "zvl2": ("ZVL2", 51, 1),
+}
+
+for key, (name, automation_class, board_id) in PARTIAL_OPEN_PROFILES.items():
+    PROFILES[key] = ModelProfile(
+        key,
+        name,
+        automation_class=automation_class,
+        board_id=board_id,
+        motion_commands={"partial_open": b"\x10\x04"},
+    )
 
 
 def detect_profile(data: bytes) -> ModelProfile:
     """Match known INFORMATION replies; otherwise preserve the generic profile.
 
-    The first observed INFORMATION payload is `03 00 10 <class> <board>`.
-    The (01, 04) ZBX7N association comes from the offline firmware emulator and
-    is a candidate signature until confirmed on additional physical models.
+    INFORMATION replies contain `03 00 10 <class> <board>`. The class/board
+    pairs are matched against the CAME CRPServices model table; matching a
+    profile does not imply that every listed action has been physically tested.
     """
     upper = data.upper()
     for profile in PROFILES.values():
         if any(token in upper for token in profile.detection_tokens):
             return profile
-    if len(data) >= 5 and data[:3] == b"\x03\x00\x10" and data[3:5] == b"\x01\x04":
-        return PROFILES["zbx7n"]
+    if len(data) >= 5 and data[:3] == b"\x03\x00\x10":
+        for profile in PROFILES.values():
+            if (profile.automation_class, profile.board_id) == (data[3], data[4]):
+                return profile
     return PROFILES["generic"]
 
 
