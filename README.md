@@ -105,6 +105,11 @@ step; it creates a `vX.Y.Z` tag and GitHub Release with a ZIP containing the
 installable integration. The starting version is `0.1.0`. Changes pushed to
 `develop` do not release automatically.
 
+The release workflow uses the `RELEASE_PLEASE_TOKEN` repository secret so CI
+can run automatically on release pull requests created by Release Please. Set
+it to a fine-grained GitHub token with repository access and **Contents: Read
+and write** plus **Pull requests: Read and write** permissions.
+
 Use the `develop` branch for manual installation during development. Use a
 GitHub Release or HACS after the first release from `main`.
 
