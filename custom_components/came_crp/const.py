@@ -5,6 +5,7 @@ DOMAIN = "came_crp"
 CONF_DEVICE_ADDRESS = "device_address"
 CONF_BAUDRATE = "baudrate"
 CONF_SCAN_INTERVAL = "scan_interval"
+CONF_DEBUG_SENSORS = "debug_sensors"
 DEFAULT_SCAN_INTERVAL = 2
 
 DEFAULT_BAUDRATE = 38400

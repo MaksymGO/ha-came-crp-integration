@@ -19,6 +19,7 @@ from .const import (
     ATTR_LAST_COMMANDS,
     ATTR_LAST_RX,
     ATTR_LAST_TX,
+    CONF_DEBUG_SENSORS,
 )
 from .coordinator import CAMECRPCoordinator
 from .diagnostics import format_error_history
@@ -95,15 +96,26 @@ DESCRIPTIONS = (
     ),
 )
 
+DEBUG_SENSOR_KEYS = {
+    "state_raw",
+    "last_seen",
+    ATTR_LAST_TX,
+    ATTR_LAST_RX,
+    ATTR_LAST_COMMANDS,
+    ATTR_INVALID_FRAMES,
+}
+
 
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
     coordinator: CAMECRPCoordinator = entry.runtime_data
+    debug_sensors_enabled = bool(entry.data.get(CONF_DEBUG_SENSORS, False))
     async_add_entities(
         CAMECRPSensor(coordinator, entry, description)
         for description in DESCRIPTIONS
         if description.key not in {"gate_state", "gate_position"} or coordinator.supports_gate
+        if debug_sensors_enabled or description.key not in DEBUG_SENSOR_KEYS
     )
 
 

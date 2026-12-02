@@ -8,7 +8,14 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
 
-from .const import DOMAIN
+from .const import (
+    ATTR_INVALID_FRAMES,
+    ATTR_LAST_COMMANDS,
+    ATTR_LAST_RX,
+    ATTR_LAST_TX,
+    CONF_DEBUG_SENSORS,
+    DOMAIN,
+)
 from .coordinator import CAMECRPCoordinator
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -34,7 +41,25 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry.runtime_data = coordinator
     _remove_metadata_sensors(hass, entry)
     _remove_valid_frame_sensor(hass, entry)
+    _remove_debug_sensors(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    return True
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Add the standard serial-port key used by Home Assistant's Serial panel."""
+    if entry.version > 1:
+        return False
+
+    port = entry.data.get("transport_url")
+    if port is None:
+        return False
+
+    hass.config_entries.async_update_entry(
+        entry,
+        data={**entry.data, "port": port},
+        version=2,
+    )
     return True
 
 
@@ -60,3 +85,22 @@ def _remove_valid_frame_sensor(hass: HomeAssistant, entry: ConfigEntry) -> None:
     entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_valid_frames")
     if entity_id is not None and registry.entities[entity_id].config_entry_id == entry.entry_id:
         registry.async_remove(entity_id)
+
+
+def _remove_debug_sensors(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Remove debug sensor registry entries when that feature is disabled."""
+    if entry.data.get(CONF_DEBUG_SENSORS, False):
+        return
+
+    registry = er.async_get(hass)
+    for key in (
+        "state_raw",
+        "last_seen",
+        ATTR_LAST_TX,
+        ATTR_LAST_RX,
+        ATTR_LAST_COMMANDS,
+        ATTR_INVALID_FRAMES,
+    ):
+        entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_{key}")
+        if entity_id is not None and registry.entities[entity_id].config_entry_id == entry.entry_id:
+            registry.async_remove(entity_id)
