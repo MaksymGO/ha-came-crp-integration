@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/MaksymGO/ha-came-crp-integration/compare/v0.3.0...v0.4.0) (2026-12-02)
+
+
+### Features
+
+* Add partial open button ([44036da](https://github.com/MaksymGO/ha-came-crp-integration/commit/44036dae651948feaa3666ba10f11f89dcb2127b))
+
 ## [0.3.0](https://github.com/MaksymGO/ha-came-crp-integration/compare/v0.2.0...v0.3.0) (2026-12-01)
 
 
