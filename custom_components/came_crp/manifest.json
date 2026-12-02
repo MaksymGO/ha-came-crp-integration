@@ -3,6 +3,7 @@
   "name": "CAME CRP Gate",
   "codeowners": ["@MaksymGO", "@goblinmaks"],
   "config_flow": true,
+  "dependencies": ["usb"],
   "documentation": "https://github.com/MaksymGO/ha-came-crp-integration",
   "integration_type": "device",
   "iot_class": "local_polling",
