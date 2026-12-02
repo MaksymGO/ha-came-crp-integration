@@ -20,9 +20,9 @@ workspace's `custom_components/came_crp/` directory.
 - Startup INFORMATION query (`03 10`) for all configurations, followed by
   automation, diagnostic, and F54 polling.
 - Diagnostic sensors expose raw replies and invalid frame counts.
-- ZBX7N is the first model profile. Other controllers can use the generic CRP
-  transport while their information response, state enums, registers and
-  actions are researched and added as model profiles.
+- ZBX7N is the first full gate-control profile. The CRPServices command table
+  identifies additional models that support partial opening; those profiles
+  expose only that action until their other controls are validated.
 
 Model detection uses the INFORMATION reply. An offline ZBX7N emulator returned
 `03 00 10 01 04 ...`, so that class/board signature is recognized as a
@@ -53,9 +53,15 @@ entity reads and sets the value in percent. The verified ZBX7N uses a range of 1
 Changes require a stationary gate, are sent once, and are verified by reading F36
 back. Profiles without F36 do not expose the entity.
 
+The **Partial open** button sends `10 04` (`OPEN_PARTIAL`) for every controller
+whose CRPServices profile lists command ID 4. It invokes the controller's saved
+partial travel setting and does not require F36 to be mapped by the integration.
+Only ZBX7N has been physically tested so far; see [the CRP protocol and model
+table](../../docs/crp-protocol.md).
+
 Open/Close and states were physically verified on ZBX7N 1.3.4 with F54=1.
 Stop and direction write encoding were checked with the original SetUp Pro codec
-offline; physical testing of those two operations is pending. Generic controllers
+offline; physical testing of those two operations is pending. Unknown controllers
 remain diagnostics-only. Other CRP framing variants are not assumed compatible.
 
 ## Transport URL examples

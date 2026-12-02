@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from datetime import datetime, timedelta, timezone
+from typing import NamedTuple
 
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
@@ -33,6 +34,14 @@ from .gate import decode_direction, decode_gate_position, decode_gate_state
 from .models import PROFILES, detect_profile, information_signature
 from .protocol import CRPError, CRPFrame, decode_frame, encode_request, split_frames
 from .transport import CRPTransport
+
+
+class RegisterValue(NamedTuple):
+    """Value and controller-reported bounds for a one-byte register."""
+
+    value: int
+    minimum: int
+    maximum: int
 
 
 class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
@@ -164,6 +173,7 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
         try:
             if self.info_raw is None:
                 await self._async_read_information()
+            has_gate_state = self.supports_gate or self.supports_motion_command("partial_open")
             state = await self._async_read_state(0x01)
             error = await self._async_read_state(0x03)
             maneuvers = await self._async_read_state(0x12)
@@ -176,10 +186,12 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
             raise UpdateFailed(f"CRP communication failed: {err}") from err
         return {
             "available": state is not None and len(state) >= 5 and state[:3] == b"\x03\x00\x01",
-            "gate_state": decode_gate_state(state) if self.supports_gate else None,
+            "gate_state": decode_gate_state(state) if has_gate_state else None,
             "gate_position": decode_gate_position(state) if self.supports_gate else None,
             "direction": direction,
-            "partial_opening_percentage": partial_opening,
+            "partial_opening_percentage": partial_opening.value if partial_opening else None,
+            "partial_opening_min": partial_opening.minimum if partial_opening else None,
+            "partial_opening_max": partial_opening.maximum if partial_opening else None,
             "state_raw": state.hex(" ").upper() if state else None,
             "firmware_version": self.firmware_version,
             "error_code": decode_error_code(error),
@@ -201,29 +213,46 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
     @property
     def supports_gate(self) -> bool:
         """Only expose controls for models with a validated command map."""
-        return bool(self.profile.motion_commands)
+        commands = self.profile.motion_commands or {}
+        return "open" in commands and "close" in commands
 
     def supports_register(self, register: int) -> bool:
         """Only expose settings declared by the selected/detected model profile."""
         return register in (self.profile.registers or {})
 
-    async def _async_read_register(self, register: int) -> int | None:
-        """Read a single-byte register and return its value when the reply matches."""
+    def supports_motion_command(self, action: str) -> bool:
+        """Return whether this controller profile has a mapped motion command."""
+        return action in (self.profile.motion_commands or {})
+
+    async def _async_read_register(self, register: int) -> RegisterValue | None:
+        """Read a one-byte register, including the bounds reported by the controller."""
         for frame in await self._async_request(b"\x20\x00" + bytes((register,))):
             for item in frame.commands:
-                if len(item) == 9 and item[:4] == b"\x20\x00\x00" + bytes((register,)):
-                    return item[8]
+                if (
+                    len(item) == 9
+                    and item[:4] == b"\x20\x00\x00" + bytes((register,))
+                    and item[1] == 0
+                    and item[6] <= item[7]
+                ):
+                    return RegisterValue(value=item[8], minimum=item[6], maximum=item[7])
         return None
 
     async def async_set_partial_opening(self, value: int) -> None:
         """Write F36 once and verify it by reading the register back."""
-        if not self.supports_register(36) or not 10 <= value <= 80:
-            raise HomeAssistantError("F36 must be between 10% and 80% for this controller")
+        if not self.supports_register(36):
+            raise HomeAssistantError("F36 is unsupported for this controller")
         try:
             async with self._operation_lock:
                 state = decode_gate_state(await self._async_read_state(1))
                 if state not in ("open", "closed", "partially_open", "stopped"):
                     raise HomeAssistantError("F36 can only be changed while the gate is stationary")
+                current = await self._async_read_register(36)
+                if current is None:
+                    raise HomeAssistantError("Could not read the F36 range from the controller")
+                if not current.minimum <= value <= current.maximum:
+                    raise HomeAssistantError(
+                        f"F36 must be between {current.minimum}% and {current.maximum}%"
+                    )
                 frames = await self._async_request(b"\x21\x00\x24" + bytes((value,)))
                 if any(
                     item[:1] == b"\x21" and item[1:2] != b"\x00"
@@ -231,7 +260,8 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
                     for item in frame.commands
                 ):
                     raise HomeAssistantError("Controller rejected the F36 change")
-                if await self._async_read_register(36) != value:
+                verified = await self._async_read_register(36)
+                if verified is None or verified.value != value:
                     raise HomeAssistantError("F36 change could not be verified; it was not retried")
         except (OSError, TimeoutError) as err:
             raise HomeAssistantError("F36 communication failed; write was not retried") from err
@@ -254,6 +284,12 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
         command = commands[action]
         try:
             async with self._operation_lock:
+                if action == "partial_open":
+                    state = decode_gate_state(await self._async_read_state(1))
+                    if state is not None and state not in ("closed", "stopped"):
+                        raise HomeAssistantError(
+                            "Partial opening is only allowed when the gate is closed or stopped"
+                        )
                 frames = await self._async_request(command)
                 if not any(command[:1] + b"\x00" in frame.commands for frame in frames):
                     raise HomeAssistantError(
