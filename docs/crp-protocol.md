@@ -135,6 +135,21 @@ again before a write; the number entity uses the reported bounds and rejects
 values outside them. Register names and meanings are model-specific. F36 and F54
 interpretations must not be applied to other boards without their own mapping.
 
+## ZN7 through the RSE socket
+
+A Home Assistant Community user reports a working ZN7 connection by wiring an
+ESP32 to the controller's RSE socket with the separate 002RSE 485 interface
+card absent, and reports using the same CRP addresses as ZBX7N. This supports
+ZN7 transport compatibility as a user-reported result. It does not establish
+that the ZN7 and ZBX7N have identical `INFORMATION` identity, packet dialect,
+state decoding, registers, or all command support. The integration must still
+use the controller identity and CRPServices model profile.
+
+The forum report and its RSE connector image are documented in
+[`zn7-direct-rse-connector.md`](zn7-direct-rse-connector.md). The image is a
+pinout reference, not proof of safe direct 3.3 V GPIO compatibility. Confirm
+signal type and voltage for the exact board before wiring.
+
 ## Evidence and limits
 
 - The CRPServices 2.8.3 `AllowedCommands` model table establishes which models
