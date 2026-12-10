@@ -2,6 +2,9 @@ name: Release
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
+    types: [closed]
   workflow_dispatch:
 
 permissions:
@@ -17,8 +20,17 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   release:
-    if: github.ref == 'refs/heads/main'
     needs: checks
+    if: |
+      always() && (
+        (github.ref == 'refs/heads/main' && needs.checks.result == 'success') ||
+        (
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.merged == true &&
+          startsWith(github.event.pull_request.head.ref, 'release-please--branches--main') &&
+          needs.checks.result == 'skipped'
+        )
+      )
     runs-on: ubuntu-latest
     permissions:
       contents: write
