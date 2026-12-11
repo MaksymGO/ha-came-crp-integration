@@ -16,6 +16,121 @@ class ModelProfile:
     # Only actions explicitly mapped for this model are enabled.
     motion_commands: dict[str, bytes] | None = None
     detection_tokens: tuple[bytes, ...] = ()
+    # CRPServices safety-input masks are ordered WIRED, RIO, BUS.
+    safety_input_masks: tuple[int, int, int] | None = None
+    # Input function configuration registers keyed by canonical input name.
+    safety_input_registers: dict[str, int] | None = None
+
+
+# Derived from CAME CRPServices 2.8.3 EnableMask and SetupPro's little-endian
+# mask decoder. Register IDs configure a supported input; they do not describe
+# its live state. Missing IDs are intentionally left unmapped.
+SAFETY_INPUT_MAPS: dict[str, tuple[tuple[int, int, int], dict[str, int]]] = {
+    "zbke": ((0x0F, 0x0F, 0x00), {"stop": 1, "cx": 2, "cy": 3, "cz": 4}),
+    "zn7": (
+        (0x07, 0x0F, 0x00),
+        {
+            "stop": 1,
+            "cx": 2,
+            "cy": 3,
+            "ed1": 65,
+            "ed2": 66,
+            "ph3": 67,
+            "ph4": 68,
+        },
+    ),
+    "zn7v": (
+        (0x07, 0x0F, 0x00),
+        {
+            "stop": 1,
+            "cx": 2,
+            "cy": 3,
+            "ed1": 65,
+            "ed2": 66,
+            "ph3": 67,
+            "ph4": 68,
+        },
+    ),
+    "zbx7n": (
+        (0x07, 0x0F, 0x00),
+        {
+            "stop": 1,
+            "cx": 2,
+            "cy": 3,
+            "ed1": 65,
+            "ed2": 66,
+            "ph3": 67,
+            "ph4": 68,
+        },
+    ),
+    "zbkn": (
+        (0x07, 0x0F, 0x00),
+        {
+            "stop": 1,
+            "cx": 2,
+            "cy": 3,
+            "ed1": 65,
+            "ed2": 66,
+            "ph3": 67,
+            "ph4": 68,
+        },
+    ),
+    "zn8": (
+        (0x1F, 0x0F, 0x00),
+        {
+            "stop": 1,
+            "cx": 2,
+            "cy": 3,
+            "cz": 4,
+            "ck": 92,
+            "ed1": 65,
+            "ed2": 66,
+            "ph3": 67,
+            "ph4": 68,
+        },
+    ),
+    "zlb30b": ((0x0F, 0x00, 0x00), {"stop": 1, "cx": 2, "cy": 3, "cz": 4}),
+    "zm3": ((0x0F, 0x00, 0x00), {"stop": 1, "cx": 2, "cy": 3, "cz": 4}),
+    "zl65": (
+        (0x07, 0x0F, 0x00),
+        {
+            "stop": 1,
+            "cx": 2,
+            "cy": 3,
+            "ed1": 65,
+            "ed2": 66,
+            "ph3": 67,
+            "ph4": 68,
+        },
+    ),
+    "zlj24": ((0x0F, 0x00, 0x00), {"stop": 1, "cx": 2, "cy": 3, "cz": 4}),
+    "zl57": (
+        (0x07, 0x0F, 0x00),
+        {
+            "stop": 1,
+            "cx": 2,
+            "cy": 3,
+            "ed1": 65,
+            "ed2": 66,
+            "ph3": 67,
+            "ph4": 68,
+        },
+    ),
+    "zvl2": ((0x02, 0x00, 0x00), {"cx": 2}),
+}
+
+SAFETY_INPUT_BITS: dict[str, tuple[int, int, str]] = {
+    "stop": (0, 0, "wired"),
+    "cx": (0, 1, "wired"),
+    "cy": (0, 2, "wired"),
+    "cz": (0, 3, "wired"),
+    "ck": (0, 4, "wired"),
+    "ed1": (1, 0, "rio"),
+    "ed2": (1, 1, "rio"),
+    "ph3": (1, 2, "rio"),
+    "ph4": (1, 3, "rio"),
+    **{f"b{index}": (2, index - 1, "bus") for index in range(1, 9)},
+}
 
 
 PROFILES: dict[str, ModelProfile] = {
@@ -63,6 +178,8 @@ PROFILES: dict[str, ModelProfile] = {
             "stop": b"\x01",
         },
         detection_tokens=(b"ZBX7N", b"ZBX7"),
+        safety_input_masks=SAFETY_INPUT_MAPS["zbx7n"][0],
+        safety_input_registers=SAFETY_INPUT_MAPS["zbx7n"][1],
     ),
 }
 
@@ -90,6 +207,8 @@ for key, (name, automation_class, board_id) in PARTIAL_OPEN_PROFILES.items():
         automation_class=automation_class,
         board_id=board_id,
         motion_commands={"partial_open": b"\x10\x04"},
+        safety_input_masks=SAFETY_INPUT_MAPS[key][0],
+        safety_input_registers=SAFETY_INPUT_MAPS[key][1],
     )
 
 

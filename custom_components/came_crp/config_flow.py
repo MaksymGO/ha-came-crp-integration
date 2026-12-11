@@ -32,6 +32,9 @@ class CAMECRPConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     def _main_schema(self, data: dict | None = None) -> vol.Schema:
         """Build the main setup/reconfigure form with current defaults."""
         data = data or {}
+        scan_interval = data.get("scan_interval")
+        if scan_interval not in {1, 2, 5, 10}:
+            scan_interval = DEFAULT_SCAN_INTERVAL
         return vol.Schema(
             {
                 vol.Required(CONF_NAME, default=data.get(CONF_NAME, "CAME CRP Gate")): str,
@@ -42,7 +45,7 @@ class CAMECRPConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 ): vol.All(vol.Coerce(int), vol.Range(min=1, max=254)),
                 vol.Required(
                     "scan_interval",
-                    default=data.get("scan_interval", DEFAULT_SCAN_INTERVAL),
+                    default=scan_interval,
                 ): vol.In({1: "1 second", 2: "2 seconds", 5: "5 seconds", 10: "10 seconds"}),
                 vol.Required(
                     "transport_kind",
@@ -145,17 +148,17 @@ class CAMECRPConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 if default_port
                 else vol.Required("serial_port")
             )
+            baudrate = (
+                entry.data.get(CONF_BAUDRATE)
+                if entry and entry.data.get("transport_kind") == "serial"
+                else None
+            )
+            if baudrate not in BAUD_RATES:
+                baudrate = DEFAULT_BAUDRATE
             schema = vol.Schema(
                 {
                     serial_key: SerialPortSelector(),
-                    vol.Required(
-                        CONF_BAUDRATE,
-                        default=(
-                            entry.data.get(CONF_BAUDRATE, DEFAULT_BAUDRATE)
-                            if entry and entry.data.get("transport_kind") == "serial"
-                            else DEFAULT_BAUDRATE
-                        ),
-                    ): vol.In(BAUD_RATES),
+                    vol.Required(CONF_BAUDRATE, default=baudrate): vol.In(BAUD_RATES),
                 }
             )
         else:

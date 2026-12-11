@@ -46,7 +46,7 @@ The controller encoder function (F11) must be enabled for percentage values to b
 reported; with F11 disabled, position may be unavailable. Open endpoint value 99 is
 normalized to 100%, and closed is 0%. During movement, valid 0?100 values are
 reported. The cover reports position only at confirmed endpoints. A stopped gate has
-unknown cover state, with `gate_state: stopped`. The polling interval is configurable (1, 2, 5, or 10 seconds; default 2).
+unknown cover state, with `gate_state: stopped`. The polling interval is configurable (1, 2, 5, or 10 seconds; default 5). Serial connections default to 38400 baud.
 
 The opening direction select reads and writes F54 (register 54): 0 left, 1 right,
 viewed from inside the property looking out. It changes the actual controller
