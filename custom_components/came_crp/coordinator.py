@@ -31,7 +31,7 @@ from .diagnostics import (
     decode_opening_count,
 )
 from .gate import decode_direction, decode_gate_position, decode_gate_state
-from .models import PROFILES, detect_profile, information_signature
+from .models import PROFILES, SAFETY_INPUT_BITS, detect_profile, information_signature
 from .protocol import CRPError, CRPFrame, decode_frame, encode_request, split_frames
 from .transport import CRPTransport
 
@@ -46,6 +46,8 @@ class RegisterValue(NamedTuple):
 
 class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
     """Serialize polling, gate commands, and verified controller setting writes."""
+
+    SAFETY_CONFIGURATION_REFRESH = 300
 
     def __init__(self, hass: HomeAssistant, config: dict[str, object]) -> None:
         scan_interval = int(config.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
@@ -81,6 +83,9 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
         self.last_rx: str | None = None
         self.last_commands: list[str] = []
         self.last_seen: str | None = None
+        self._safety_input_configuration: dict[str, int | None] = {}
+        self._safety_configuration_last_read: float | None = None
+        self._safety_input_monitoring = False
 
     async def async_connect(self) -> None:
         await self.transport.async_connect()
@@ -178,6 +183,16 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
             error = await self._async_read_state(0x03)
             maneuvers = await self._async_read_state(0x12)
             errors_list = await self._async_read_state(0x13)
+            safety_state = (
+                await self._async_read_state(0x06)
+                if self._safety_input_monitoring and self.profile.safety_input_masks
+                else None
+            )
+            safety_configuration = (
+                await self._async_read_safety_input_configuration()
+                if self._safety_input_monitoring
+                else {}
+            )
             direction = await self._async_read_direction() if self.supports_gate else None
             partial_opening = (
                 await self._async_read_register(36) if self.supports_register(36) else None
@@ -197,6 +212,8 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
             "error_code": decode_error_code(error),
             "opening_count": decode_opening_count(maneuvers),
             "error_history": decode_error_history(errors_list),
+            "safety_inputs": self._decode_safety_input_state(safety_state),
+            "safety_input_configuration": safety_configuration,
             "last_seen": self.last_seen,
             ATTR_LAST_TX: self.last_tx,
             ATTR_LAST_RX: self.last_rx,
@@ -223,6 +240,59 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
     def supports_motion_command(self, action: str) -> bool:
         """Return whether this controller profile has a mapped motion command."""
         return action in (self.profile.motion_commands or {})
+
+    def enable_safety_input_monitoring(self) -> None:
+        """Poll safety inputs when the binary-sensor platform is loaded."""
+        self._safety_input_monitoring = bool(self.safety_input_registers)
+
+    @property
+    def safety_input_registers(self) -> dict[str, int]:
+        """Return configuration registers for inputs enabled by this model's mask."""
+        masks = self.profile.safety_input_masks
+        registers = self.profile.safety_input_registers or {}
+        if masks is None:
+            return {}
+        return {
+            key: register
+            for key, register in registers.items()
+            if key in SAFETY_INPUT_BITS
+            and masks[SAFETY_INPUT_BITS[key][0]] & (1 << SAFETY_INPUT_BITS[key][1])
+        }
+
+    async def _async_read_safety_input_configuration(self) -> dict[str, int | None]:
+        """Read configured input functions occasionally, not on every fast poll."""
+        if not self.safety_input_registers:
+            return {}
+
+        now = asyncio.get_running_loop().time()
+        if (
+            self._safety_configuration_last_read is None
+            or now - self._safety_configuration_last_read >= self.SAFETY_CONFIGURATION_REFRESH
+        ):
+            values = {}
+            for key, register in self.safety_input_registers.items():
+                result = await self._async_read_register(register)
+                values[key] = result.value if result is not None else None
+            self._safety_input_configuration = values
+            self._safety_configuration_last_read = now
+        return dict(self._safety_input_configuration)
+
+    def _decode_safety_input_state(self, response: bytes | None) -> dict[str, bool] | None:
+        """Decode WIRED/RIO/BUS bits only for positions in the model mask."""
+        masks = self.profile.safety_input_masks
+        if (
+            response is None
+            or masks is None
+            or len(response) != 6
+            or response[:3] != b"\x03\x00\x06"
+        ):
+            return None
+
+        result = {}
+        for key in self.safety_input_registers:
+            category, bit, _ = SAFETY_INPUT_BITS[key]
+            result[key] = bool(response[3 + category] & (1 << bit))
+        return result
 
     async def _async_read_register(self, register: int) -> RegisterValue | None:
         """Read a one-byte register, including the bounds reported by the controller."""

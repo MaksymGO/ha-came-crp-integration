@@ -70,6 +70,57 @@
     "binary_sensor": {
       "controller_error": {
         "name": "Controller error"
+      },
+      "safety_input_stop": {
+        "name": "STOP safety input"
+      },
+      "safety_input_cx": {
+        "name": "CX safety input"
+      },
+      "safety_input_cy": {
+        "name": "CY safety input"
+      },
+      "safety_input_cz": {
+        "name": "CZ safety input"
+      },
+      "safety_input_ck": {
+        "name": "CK safety input"
+      },
+      "safety_input_ed1": {
+        "name": "ED1 RIO safety input"
+      },
+      "safety_input_ed2": {
+        "name": "ED2 RIO safety input"
+      },
+      "safety_input_ph3": {
+        "name": "PH3 RIO photocell"
+      },
+      "safety_input_ph4": {
+        "name": "PH4 RIO photocell"
+      },
+      "safety_input_b1": {
+        "name": "B1 BUS safety input"
+      },
+      "safety_input_b2": {
+        "name": "B2 BUS safety input"
+      },
+      "safety_input_b3": {
+        "name": "B3 BUS safety input"
+      },
+      "safety_input_b4": {
+        "name": "B4 BUS safety input"
+      },
+      "safety_input_b5": {
+        "name": "B5 BUS safety input"
+      },
+      "safety_input_b6": {
+        "name": "B6 BUS safety input"
+      },
+      "safety_input_b7": {
+        "name": "B7 BUS safety input"
+      },
+      "safety_input_b8": {
+        "name": "B8 BUS safety input"
       }
     },
     "cover": {
