@@ -28,6 +28,11 @@ class CRPTransport:
         except serialx.SerialException as err:
             raise ConnectionError(f"Could not connect to CRP transport: {err}") from err
 
+    @property
+    def is_connected(self) -> bool:
+        """Return whether stream reader and writer are currently open."""
+        return self.reader is not None and self.writer is not None
+
     async def async_write(self, data: bytes) -> None:
         if self.writer is None:
             raise ConnectionError("CRP transport is not connected")

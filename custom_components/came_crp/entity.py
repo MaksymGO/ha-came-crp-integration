@@ -6,7 +6,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN
+from .const import CONF_ALLOW_COMMANDS_WITHOUT_STATE, DOMAIN
 from .coordinator import CAMECRPCoordinator
 
 
@@ -20,6 +20,13 @@ class CAMECRPEntity(CoordinatorEntity[CAMECRPCoordinator]):
     @property
     def available(self) -> bool:
         return super().available and bool((self.coordinator.data or {}).get("available"))
+
+    @property
+    def commands_available_without_state(self) -> bool:
+        """Allow command entities to use an open transport if CRP state is missing."""
+        return bool(self._entry.data.get(CONF_ALLOW_COMMANDS_WITHOUT_STATE)) and bool(
+            self.coordinator.transport.is_connected
+        )
 
     @property
     def device_info(self) -> DeviceInfo:

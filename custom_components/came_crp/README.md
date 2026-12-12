@@ -23,6 +23,16 @@ workspace's `custom_components/came_crp/` directory.
 - The setup and reconfigure forms include an optional `Debug sensors` checkbox.
   It is off by default; when enabled, it adds raw state, last valid frame, last
   transmitted/received frames, decoded commands, and invalid-frame sensors.
+- The setup and reconfigure forms include `Allow commands without controller
+  state`, off by default. When enabled, gate controls remain available while
+  the serial stream is open with no valid state reply. Partial open can then be
+  sent without confirming a closed or stopped state; the gate position is
+  unknown, so enable this only when that behavior is acceptable.
+- The setup and reconfigure forms include `Allow commands without controller
+  state`, off by default. When enabled, gate controls remain available while
+  the serial stream is open with no valid state reply. Partial open can then be
+  sent without confirming a closed or stopped state; the gate position is
+  unknown, so enable this only when that behavior is acceptable.
 - Startup INFORMATION query (`03 10`) for all configurations, followed by
   automation, diagnostic, and F54 polling.
 - Diagnostic sensors expose raw replies and invalid frame counts.

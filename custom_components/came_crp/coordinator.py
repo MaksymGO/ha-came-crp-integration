@@ -16,6 +16,7 @@ from .const import (
     ATTR_LAST_COMMANDS,
     ATTR_LAST_RX,
     ATTR_LAST_TX,
+    CONF_ALLOW_COMMANDS_WITHOUT_STATE,
     CONF_BAUDRATE,
     CONF_DEVICE_ADDRESS,
     CONF_SCAN_INTERVAL,
@@ -42,6 +43,10 @@ class RegisterValue(NamedTuple):
     value: int
     minimum: int
     maximum: int
+
+
+class CRPResponseTimeout(TimeoutError):
+    """A CRP request got no matching response before its protocol timeout."""
 
 
 class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
@@ -148,6 +153,7 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
                     and frame.counter == (self.counter - 1) & 0xFF
                 ):
                     return
+        raise CRPResponseTimeout(f"No matching CRP response within {timeout:g}s")
 
     async def _async_request(self, command: bytes) -> list[CRPFrame]:
         async with self._transaction_lock:
@@ -185,7 +191,8 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
             try:
                 return await self._async_poll()
             except UpdateFailed as err:
-                self._transport_disconnected = True
+                if not self._transport_disconnected:
+                    raise
                 if reconnected:
                     await self.transport.async_close()
                     delay = self._schedule_reconnect()
@@ -197,13 +204,14 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
                 try:
                     return await self._async_poll()
                 except UpdateFailed as retry_err:
-                    await self.transport.async_close()
-                    self._transport_disconnected = True
-                    delay = self._schedule_reconnect()
-                    raise UpdateFailed(
-                        f"CRP communication failed after reconnect; retrying in {delay}s: "
-                        f"{retry_err}"
-                    ) from retry_err
+                    if self._transport_disconnected:
+                        await self.transport.async_close()
+                        delay = self._schedule_reconnect()
+                        raise UpdateFailed(
+                            f"CRP communication failed after reconnect; retrying in {delay}s: "
+                            f"{retry_err}"
+                        ) from retry_err
+                    raise
 
     def _schedule_reconnect(self) -> int:
         """Back off repeated reconnect attempts while the transport is offline."""
@@ -258,7 +266,10 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
             partial_opening = (
                 await self._async_read_register(36) if self.supports_register(36) else None
             )
+        except CRPResponseTimeout as err:
+            raise UpdateFailed(f"CRP controller did not reply: {err}") from err
         except (OSError, ConnectionError, TimeoutError) as err:
+            self._transport_disconnected = True
             raise UpdateFailed(f"CRP communication failed: {err}") from err
         return {
             "available": state is not None and len(state) >= 5 and state[:3] == b"\x03\x00\x01",
@@ -416,7 +427,12 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
         try:
             async with self._operation_lock:
                 if action == "partial_open":
-                    state = decode_gate_state(await self._async_read_state(1))
+                    try:
+                        state = decode_gate_state(await self._async_read_state(1))
+                    except CRPResponseTimeout:
+                        if not self.config.get(CONF_ALLOW_COMMANDS_WITHOUT_STATE, False):
+                            raise
+                        state = None
                     if state is not None and state not in ("closed", "stopped"):
                         raise HomeAssistantError(
                             "Partial opening is only allowed when the gate is closed or stopped"
