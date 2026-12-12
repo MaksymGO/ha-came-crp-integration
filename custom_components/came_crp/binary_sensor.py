@@ -98,10 +98,12 @@ class CAMECRPSafetyInputSensor(CAMECRPEntity, BinarySensorEntity):
     def available(self) -> bool:
         data = self.coordinator.data or {}
         configuration = data.get("safety_input_configuration", {})
+        function = configuration.get(self.input_key)
         states = data.get("safety_inputs")
         return (
             super().available
-            and configuration.get(self.input_key, 0) > 0
+            and function is not None
+            and function > 0
             and isinstance(states, dict)
             and self.input_key in states
         )

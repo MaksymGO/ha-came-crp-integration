@@ -35,6 +35,11 @@ class CAMECRPGate(CAMECRPEntity, CoverEntity):
         self._attr_unique_id = f"{entry.entry_id}_gate"
 
     @property
+    def available(self) -> bool:
+        """Keep controls available when configured and the serial stream is open."""
+        return super().available or self.commands_available_without_state
+
+    @property
     def gate_state(self):
         return (self.coordinator.data or {}).get("gate_state")
 

@@ -31,6 +31,13 @@ class CAMECRPPartialOpenButton(CAMECRPEntity, ButtonEntity):
     @property
     def available(self) -> bool:
         data = self.coordinator.data or {}
+        if self.commands_available_without_state:
+            state = data.get("gate_state") if self.coordinator.last_update_success else None
+            return self.coordinator.supports_motion_command("partial_open") and state in (
+                None,
+                "closed",
+                "stopped",
+            )
         return (
             super().available
             and self.coordinator.supports_motion_command("partial_open")

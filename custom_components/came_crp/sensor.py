@@ -104,6 +104,7 @@ DEBUG_SENSOR_KEYS = {
     ATTR_LAST_COMMANDS,
     ATTR_INVALID_FRAMES,
 }
+MAX_STATE_LENGTH = 255
 
 
 async def async_setup_entry(
@@ -146,9 +147,11 @@ class CAMECRPSensor(CAMECRPEntity, SensorEntity):
     def native_value(self):
         value = self.coordinator.data.get(self.entity_description.key)
         if self.entity_description.key == "error_history":
-            return format_error_history(value) if value is not None else None
-        if isinstance(value, (dict, list, tuple)):
-            return str(value)
+            value = format_error_history(value) if value is not None else None
+        elif isinstance(value, (dict, list, tuple)):
+            value = str(value)
+        if isinstance(value, str) and len(value) > MAX_STATE_LENGTH:
+            return f"{value[: MAX_STATE_LENGTH - 1]}…"
         return value
 
     @property

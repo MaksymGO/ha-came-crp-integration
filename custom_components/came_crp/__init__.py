@@ -7,12 +7,14 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.update_coordinator import UpdateFailed
 
 from .const import (
     ATTR_INVALID_FRAMES,
     ATTR_LAST_COMMANDS,
     ATTR_LAST_RX,
     ATTR_LAST_TX,
+    CONF_ALLOW_COMMANDS_WITHOUT_STATE,
     CONF_DEBUG_SENSORS,
     DOMAIN,
 )
@@ -26,6 +28,7 @@ PLATFORMS = [
     Platform.BUTTON,
     Platform.SELECT,
     Platform.NUMBER,
+    Platform.TEXT,
 ]
 
 
@@ -37,7 +40,16 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator = CAMECRPCoordinator(hass, dict(entry.data))
     await coordinator.async_connect()
-    await coordinator.async_config_entry_first_refresh()
+    try:
+        await coordinator.async_config_entry_first_refresh()
+    except UpdateFailed:
+        if not (
+            entry.data.get(CONF_ALLOW_COMMANDS_WITHOUT_STATE, False)
+            and coordinator.transport.is_connected
+            and (coordinator.supports_gate or coordinator.supports_motion_command("partial_open"))
+        ):
+            raise
+        coordinator.async_set_updated_data({"available": False})
     entry.runtime_data = coordinator
     _remove_metadata_sensors(hass, entry)
     _remove_valid_frame_sensor(hass, entry)
@@ -93,14 +105,15 @@ def _remove_debug_sensors(hass: HomeAssistant, entry: ConfigEntry) -> None:
         return
 
     registry = er.async_get(hass)
-    for key in (
-        "state_raw",
-        "last_seen",
-        ATTR_LAST_TX,
-        ATTR_LAST_RX,
-        ATTR_LAST_COMMANDS,
-        ATTR_INVALID_FRAMES,
+    for platform, key in (
+        ("sensor", "state_raw"),
+        ("sensor", "last_seen"),
+        ("sensor", ATTR_LAST_TX),
+        ("sensor", ATTR_LAST_RX),
+        ("sensor", ATTR_LAST_COMMANDS),
+        ("sensor", ATTR_INVALID_FRAMES),
+        ("text", "raw_command"),
     ):
-        entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_{key}")
+        entity_id = registry.async_get_entity_id(platform, DOMAIN, f"{entry.entry_id}_{key}")
         if entity_id is not None and registry.entities[entity_id].config_entry_id == entry.entry_id:
             registry.async_remove(entity_id)

@@ -72,6 +72,12 @@ based on CAME's model table and have not been physically tested yet. The button
 uses the controller's saved partial-open configuration; only ZBX7N currently
 exposes F36 as a configurable percentage.
 
+The setup and reconfigure forms offer **Allow commands without controller state**,
+off by default. When enabled, control entities stay available while the serial
+stream is open even if valid state replies are missing. Partial open may then be
+sent without confirming that the gate is closed or stopped, so use this only if
+you accept that the gate position is unknown.
+
 State polling defaults to every 5 seconds and can be set to 1, 2, 5, or 10 seconds, with an immediate refresh after a command. Serial connections default to 38400 baud.
 Each command/write is sent once, without automatic retries. Acknowledgment means
 the controller accepted a command, while subsequent state confirms movement.
@@ -92,11 +98,18 @@ Gate** from Settings → Devices & services.
 ## Release policy
 
 Development happens on `develop`. Changes are merged into `main` through pull
-requests. Use Conventional Commits for squash merge titles:
+requests. Pull request titles targeting `main` are checked and must use one of
+these Conventional Commit types, with an optional scope:
 
 - `fix: ...` creates a patch release.
 - `feat: ...` creates a minor release.
+- `docs: ...`, `style: ...`, `refactor: ...`, `perf: ...`, `test: ...`,
+  `build: ...`, `ci: ...`, `chore: ...`, and `revert: ...` are also accepted.
 - `feat!: ...` or a `BREAKING CHANGE:` footer marks a breaking change.
+
+Require the `CI / pr-title` status check in the `main` branch ruleset or branch
+protection settings. A failing check only blocks merging when GitHub requires
+that status check.
 
 Release Please opens a release pull request against `main`, updating
 `CHANGELOG.md`, `version.txt`, `.release-please-manifest.json`, and the version
