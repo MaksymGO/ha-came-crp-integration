@@ -92,11 +92,18 @@ Gate** from Settings → Devices & services.
 ## Release policy
 
 Development happens on `develop`. Changes are merged into `main` through pull
-requests. Use Conventional Commits for squash merge titles:
+requests. Pull request titles targeting `main` are checked and must use one of
+these Conventional Commit types, with an optional scope:
 
 - `fix: ...` creates a patch release.
 - `feat: ...` creates a minor release.
+- `docs: ...`, `style: ...`, `refactor: ...`, `perf: ...`, `test: ...`,
+  `build: ...`, `ci: ...`, `chore: ...`, and `revert: ...` are also accepted.
 - `feat!: ...` or a `BREAKING CHANGE:` footer marks a breaking change.
+
+Require the `CI / pr-title` status check in the `main` branch ruleset or branch
+protection settings. A failing check only blocks merging when GitHub requires
+that status check.
 
 Release Please opens a release pull request against `main`, updating
 `CHANGELOG.md`, `version.txt`, `.release-please-manifest.json`, and the version
