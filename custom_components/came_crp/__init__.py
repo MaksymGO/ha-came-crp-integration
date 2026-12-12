@@ -7,12 +7,14 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.update_coordinator import UpdateFailed
 
 from .const import (
     ATTR_INVALID_FRAMES,
     ATTR_LAST_COMMANDS,
     ATTR_LAST_RX,
     ATTR_LAST_TX,
+    CONF_ALLOW_COMMANDS_WITHOUT_STATE,
     CONF_DEBUG_SENSORS,
     DOMAIN,
 )
@@ -37,7 +39,16 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator = CAMECRPCoordinator(hass, dict(entry.data))
     await coordinator.async_connect()
-    await coordinator.async_config_entry_first_refresh()
+    try:
+        await coordinator.async_config_entry_first_refresh()
+    except UpdateFailed:
+        if not (
+            entry.data.get(CONF_ALLOW_COMMANDS_WITHOUT_STATE, False)
+            and coordinator.transport.is_connected
+            and (coordinator.supports_gate or coordinator.supports_motion_command("partial_open"))
+        ):
+            raise
+        coordinator.async_set_updated_data({"available": False})
     entry.runtime_data = coordinator
     _remove_metadata_sensors(hass, entry)
     _remove_valid_frame_sensor(hass, entry)

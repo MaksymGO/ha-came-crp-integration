@@ -10,7 +10,11 @@
           "device_address": "CRP address",
           "transport_kind": "Connection type",
           "scan_interval": "Polling interval",
-          "debug_sensors": "Debug sensors"
+          "debug_sensors": "Debug sensors",
+          "allow_commands_without_state": "Allow commands without controller state"
+        },
+        "data_description": {
+          "allow_commands_without_state": "Allows commands while the serial connection is open without a valid status reply. Partial open skips its closed/stopped state check when the controller does not answer. Enable only if you accept that the gate position cannot be confirmed."
         }
       },
       "reconfigure": {
@@ -22,7 +26,11 @@
           "device_address": "CRP address",
           "transport_kind": "Connection type",
           "scan_interval": "Polling interval",
-          "debug_sensors": "Debug sensors"
+          "debug_sensors": "Debug sensors",
+          "allow_commands_without_state": "Allow commands without controller state"
+        },
+        "data_description": {
+          "allow_commands_without_state": "Allows commands while the serial connection is open without a valid status reply. Partial open skips its closed/stopped state check when the controller does not answer. Enable only if you accept that the gate position cannot be confirmed."
         }
       },
       "connection": {
