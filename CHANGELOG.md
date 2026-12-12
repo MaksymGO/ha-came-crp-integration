@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/MaksymGO/ha-came-crp-integration/compare/v0.6.2...v0.7.0) (2026-12-11)
+
+
+### Features
+
+* Add photocells sensors ([#19](https://github.com/MaksymGO/ha-came-crp-integration/issues/19)) ([80472cd](https://github.com/MaksymGO/ha-came-crp-integration/commit/80472cd491ee40107c92cab8b27ec9b3e007916a))
+
 ## [0.6.2](https://github.com/MaksymGO/ha-came-crp-integration/compare/v0.6.1...v0.6.2) (2026-12-02)
 
 
