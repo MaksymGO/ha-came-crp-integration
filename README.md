@@ -123,6 +123,30 @@ can run automatically on release pull requests created by Release Please. Set
 it to a fine-grained GitHub token with repository access and **Contents: Read
 and write** plus **Pull requests: Read and write** permissions.
 
+### Prerelease builds
+
+To publish a beta without changing the stable release stream, first merge the
+candidate code into `develop`. Create a temporary branch named
+`prerelease/<version>` from that commit, for example
+`prerelease/0.8.0-beta.1`. On that branch, set the version in
+`custom_components/came_crp/manifest.json`, `version.txt`, and
+`.release-please-manifest.json` to the same value, such as `0.8.0-beta.1`.
+Push the branch, then run **Prerelease** from Actions with that branch selected
+and the matching version entered. Accepted formats are `X.Y.Z-alpha.N`,
+`X.Y.Z-beta.N`, and `X.Y.Z-rc.N`.
+
+The workflow runs CI, verifies the branch and version metadata, rejects an
+existing tag, packages the integration, then creates a GitHub Release marked as
+a prerelease with the ZIP asset. Keep this temporary branch separate from
+`main`; do not merge its prerelease version metadata into the stable release
+stream. Start the next candidate from the updated `develop` branch with the next
+prerelease number. The regular Release Please workflow on `main` continues to
+create stable `vX.Y.Z` releases.
+
+To have HACS offer later prereleases as updates, enable the repository's
+pre-release switch in HACS; HACS disables this switch by default. See the
+[HACS switch documentation](https://www.hacs.dev/docs/use/entities/switch/).
+
 Use the `develop` branch for manual installation during development. Use a
 GitHub Release or HACS after the first release from `main`.
 
