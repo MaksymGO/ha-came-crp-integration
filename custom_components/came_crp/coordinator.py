@@ -173,6 +173,31 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
                 and frame.counter == counter
             ]
 
+    async def async_send_raw_command(self, command_text: str) -> bool:
+        """Send one hex-encoded CRP command item; return whether it got a reply."""
+        try:
+            command = bytes.fromhex(command_text)
+        except ValueError as err:
+            raise HomeAssistantError("Enter CRP command bytes as hexadecimal, e.g. 10 04") from err
+        if not command:
+            raise HomeAssistantError("CRP command cannot be empty")
+        if len(command) > 255:
+            raise HomeAssistantError("CRP command cannot exceed 255 bytes")
+
+        try:
+            async with self._operation_lock:
+                try:
+                    await self._async_request(command)
+                except CRPResponseTimeout:
+                    return False
+                return True
+        except (OSError, ConnectionError, TimeoutError) as err:
+            raise HomeAssistantError(
+                "Raw CRP command failed or timed out; it was sent at most once and was not retried"
+            ) from err
+        finally:
+            await self.async_request_refresh()
+
     async def _async_read_state(self, category: int) -> bytes | None:
         """Select the requested state category from a matching response."""
         for frame in await self._async_request(bytes((3, category))):

@@ -28,6 +28,7 @@ PLATFORMS = [
     Platform.BUTTON,
     Platform.SELECT,
     Platform.NUMBER,
+    Platform.TEXT,
 ]
 
 
@@ -104,14 +105,15 @@ def _remove_debug_sensors(hass: HomeAssistant, entry: ConfigEntry) -> None:
         return
 
     registry = er.async_get(hass)
-    for key in (
-        "state_raw",
-        "last_seen",
-        ATTR_LAST_TX,
-        ATTR_LAST_RX,
-        ATTR_LAST_COMMANDS,
-        ATTR_INVALID_FRAMES,
+    for platform, key in (
+        ("sensor", "state_raw"),
+        ("sensor", "last_seen"),
+        ("sensor", ATTR_LAST_TX),
+        ("sensor", ATTR_LAST_RX),
+        ("sensor", ATTR_LAST_COMMANDS),
+        ("sensor", ATTR_INVALID_FRAMES),
+        ("text", "raw_command"),
     ):
-        entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_{key}")
+        entity_id = registry.async_get_entity_id(platform, DOMAIN, f"{entry.entry_id}_{key}")
         if entity_id is not None and registry.entities[entity_id].config_entry_id == entry.entry_id:
             registry.async_remove(entity_id)
