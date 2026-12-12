@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/MaksymGO/ha-came-crp-integration/compare/v0.7.0...v0.8.0) (2026-12-12)
+
+
+### Features
+
+* Add raw command entity and other fixes ([#21](https://github.com/MaksymGO/ha-came-crp-integration/issues/21)) ([cade3b6](https://github.com/MaksymGO/ha-came-crp-integration/commit/cade3b60c1a5f7b1bbb13beb85e72d41a2146fd1))
+
 ## [0.7.0](https://github.com/MaksymGO/ha-came-crp-integration/compare/v0.6.2...v0.7.0) (2026-12-11)
 
 
