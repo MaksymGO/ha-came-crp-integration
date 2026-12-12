@@ -154,6 +154,11 @@
       "partial_opening_percentage": {
         "name": "Partial opening (F36)"
       }
+    },
+    "text": {
+      "raw_command": {
+        "name": "Raw CRP command"
+      }
     }
   }
 }
