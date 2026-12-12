@@ -11,6 +11,17 @@ permissions:
   contents: read
 
 jobs:
+  pr-title:
+    name: pr-title
+    if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate pull request title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: python scripts/validate_pr_title.py
+
   lint-and-metadata:
     runs-on: ubuntu-latest
     steps:

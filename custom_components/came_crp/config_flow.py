@@ -8,6 +8,7 @@ from homeassistant.const import CONF_NAME
 from homeassistant.helpers.selector import SerialPortSelector
 
 from .const import (
+    CONF_ALLOW_COMMANDS_WITHOUT_STATE,
     CONF_BAUDRATE,
     CONF_DEBUG_SENSORS,
     CONF_DEVICE_ADDRESS,
@@ -60,6 +61,10 @@ class CAMECRPConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         "tcp": "Raw TCP Bridge",
                     }
                 ),
+                vol.Required(
+                    CONF_ALLOW_COMMANDS_WITHOUT_STATE,
+                    default=data.get(CONF_ALLOW_COMMANDS_WITHOUT_STATE, False),
+                ): bool,
                 vol.Required(
                     CONF_DEBUG_SENSORS,
                     default=data.get(CONF_DEBUG_SENSORS, False),
