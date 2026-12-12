@@ -48,6 +48,7 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
     """Serialize polling, gate commands, and verified controller setting writes."""
 
     SAFETY_CONFIGURATION_REFRESH = 300
+    RECONNECT_BACKOFF_SECONDS = (1, 2, 5, 10, 30, 60)
 
     def __init__(self, hass: HomeAssistant, config: dict[str, object]) -> None:
         scan_interval = int(config.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
@@ -86,6 +87,9 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
         self._safety_input_configuration: dict[str, int | None] = {}
         self._safety_configuration_last_read: float | None = None
         self._safety_input_monitoring = False
+        self._transport_disconnected = False
+        self._reconnect_failures = 0
+        self._next_reconnect_at = 0.0
 
     async def async_connect(self) -> None:
         await self.transport.async_connect()
@@ -110,6 +114,7 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
                 self.model_name = f"Unmapped CRP ({self.info_signature})"
 
     async def async_shutdown(self) -> None:
+        self._transport_disconnected = True
         await self.transport.async_close()
 
     def _next_counter(self) -> int:
@@ -172,7 +177,63 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
 
     async def _async_update_data(self) -> dict[str, object]:
         async with self._operation_lock:
-            return await self._async_poll()
+            reconnected = False
+            if self._transport_disconnected:
+                await self._async_reconnect()
+                reconnected = True
+
+            try:
+                return await self._async_poll()
+            except UpdateFailed as err:
+                self._transport_disconnected = True
+                if reconnected:
+                    await self.transport.async_close()
+                    delay = self._schedule_reconnect()
+                    raise UpdateFailed(
+                        f"CRP communication failed after reconnect; retrying in {delay}s: {err}"
+                    ) from err
+
+                await self._async_reconnect()
+                try:
+                    return await self._async_poll()
+                except UpdateFailed as retry_err:
+                    await self.transport.async_close()
+                    self._transport_disconnected = True
+                    delay = self._schedule_reconnect()
+                    raise UpdateFailed(
+                        f"CRP communication failed after reconnect; retrying in {delay}s: "
+                        f"{retry_err}"
+                    ) from retry_err
+
+    def _schedule_reconnect(self) -> int:
+        """Back off repeated reconnect attempts while the transport is offline."""
+        index = min(self._reconnect_failures, len(self.RECONNECT_BACKOFF_SECONDS) - 1)
+        delay = self.RECONNECT_BACKOFF_SECONDS[index]
+        self._reconnect_failures += 1
+        self._next_reconnect_at = asyncio.get_running_loop().time() + delay
+        return delay
+
+    async def _async_reconnect(self) -> None:
+        """Reopen the stream and re-read identification without replaying commands."""
+        now = asyncio.get_running_loop().time()
+        if now < self._next_reconnect_at:
+            delay = max(1, int(self._next_reconnect_at - now))
+            raise UpdateFailed(f"CRP transport is offline; reconnecting in {delay}s")
+
+        await self.transport.async_close()
+        self._buffer.clear()
+        self._rx_frames.clear()
+        try:
+            await self.async_connect()
+        except (OSError, ConnectionError, TimeoutError) as err:
+            await self.transport.async_close()
+            self._transport_disconnected = True
+            delay = self._schedule_reconnect()
+            raise UpdateFailed(f"CRP reconnect failed; retrying in {delay}s: {err}") from err
+
+        self._transport_disconnected = False
+        self._reconnect_failures = 0
+        self._next_reconnect_at = 0.0
 
     async def _async_poll(self) -> dict[str, object]:
         try:
