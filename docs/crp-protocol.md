@@ -102,13 +102,35 @@ and are the values returned in the `INFORMATION` response after `03 00 10`.
 | ZVL2 | 51 | 1 | Yes |
 
 The integration offers the **Partial open** button for these detected or
-manually selected profiles. Other motion commands remain unavailable for these
-profiles unless separately mapped and validated. The table documents declared
-support, not physical testing of every model. ZBX7N is the only model in this
-list physically tested for `10 04` so far.
+manually selected profiles. For ZN7, the full motion map below is also declared
+in CRPServices; the remaining profiles in this list expose only partial opening
+until their other controls are mapped. The table documents declared support,
+not physical testing of every model.
+
+### ZN7 motion commands
+
+The ZN7 entry is automation class `1`, board ID `2`. Its `AllowedCommands`
+contains IDs `3`, `4`, `5`, and `129`: `opentotal`, `openpartial`, `close`,
+and `stop`. The CRPServices command enum and action encoding map these to:
+
+| Integration action | CRPServices ID | Command item |
+|---|---:|---|
+| Open | 3 | `10 03` |
+| Partial open | 4 | `10 04` |
+| Close | 5 | `10 05` |
+| Stop | 129 | `10 81` |
+
+ID `2` (`open`, `10 02`) is not in ZN7's `AllowedCommands`, so the profile
+does not use it. This is a static mapping from CRPServices 2.8.3; it is not a
+physical validation of every command on every ZN7 firmware version. ZBX7N
+retains its separately validated command map. A community user has physically
+reported that `10 04` causes a ZN7 to partially open; the response path and the
+other ZN7 actions still need independent validation. See [forum post 56](https://community.home-assistant.io/t/came-za3-gate-controller-with-esphome/196749/56).
 
 The ZBX7N register F36 controls its configured partial travel and is exposed as
-a separate 10–80% setting. The button sends the controller's configured
+a separate 10–80% setting. The ZN7 CRPServices map also declares register 36
+(`zn7_pedestriancourse`, firmware 2.0.0 and later); its reported value bounds
+are read from the controller. The button sends the controller's configured
 partial-open action; it does not write F36 and does not require an F36 register
 mapping on other models.
 

@@ -55,9 +55,13 @@ transport or framing layer.
 
 ## Gate control and direction
 
-ZBX7N exposes a cover with Open (`10 02`), Close (`10 05`) and Stop (`01`).
-Gate state comes from AUTOMATION, not command acknowledgments. A separate enum
-sensor includes stopped/partial states. The `Position` sensor exposes the percentage byte in the ZBX7N AUTOMATION reply.
+ZN7 exposes a cover using its CRPServices commands: Open (`10 03`), Close
+(`10 05`) and Stop (`10 81`), plus a separate Partial open (`10 04`) button.
+ZBX7N retains its own command mapping: Open (`10 02`), Close (`10 05`) and
+Stop (`01`), plus Partial open (`10 04`). Gate state comes from AUTOMATION,
+not command acknowledgments. A separate enum sensor includes stopped/partial
+states. The `Position` sensor exposes the percentage byte in the ZBX7N
+AUTOMATION reply.
 The controller encoder function (F11) must be enabled for percentage values to be
 reported; with F11 disabled, position may be unavailable. Open endpoint value 99 is
 normalized to 100%, and closed is 0%. During movement, valid 0?100 values are
@@ -78,8 +82,10 @@ back. Profiles without F36 do not expose the entity.
 The **Partial open** button sends `10 04` (`OPEN_PARTIAL`) for every controller
 whose CRPServices profile lists command ID 4. It invokes the controller's saved
 partial travel setting and does not require F36 to be mapped by the integration.
-Only ZBX7N has been physically tested so far; see [the CRP protocol and model
-table](../../docs/crp-protocol.md).
+ZBX7N's controls have been physically tested; a community user also reports
+that ZN7 accepts `10 04` and partially opens. ZN7's other action mappings come
+from CRPServices and need further physical checks. See [the CRP protocol and
+model table](../../docs/crp-protocol.md).
 
 Open/Close and states were physically verified on ZBX7N 1.3.4 with F54=1.
 Stop and direction write encoding were checked with the original SetUp Pro codec
