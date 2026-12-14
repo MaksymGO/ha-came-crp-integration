@@ -16,6 +16,7 @@ from .const import (
     ATTR_LAST_TX,
     CONF_ALLOW_COMMANDS_WITHOUT_STATE,
     CONF_DEBUG_SENSORS,
+    CONF_SHOW_CONFIG_ENTITIES,
     DOMAIN,
 )
 from .coordinator import CAMECRPCoordinator
@@ -54,6 +55,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     _remove_metadata_sensors(hass, entry)
     _remove_valid_frame_sensor(hass, entry)
     _remove_debug_sensors(hass, entry)
+    _remove_config_entities(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
@@ -114,6 +116,34 @@ def _remove_debug_sensors(hass: HomeAssistant, entry: ConfigEntry) -> None:
         ("sensor", ATTR_INVALID_FRAMES),
         ("text", "raw_command"),
     ):
+        entity_id = registry.async_get_entity_id(platform, DOMAIN, f"{entry.entry_id}_{key}")
+        if entity_id is not None and registry.entities[entity_id].config_entry_id == entry.entry_id:
+            registry.async_remove(entity_id)
+
+
+def _remove_config_entities(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Remove disabled or model-unsupported configuration entities."""
+    coordinator: CAMECRPCoordinator = entry.runtime_data
+    show_config_entities = entry.data.get(CONF_SHOW_CONFIG_ENTITIES, False)
+    supported = {
+        ("number", "partial_opening_percentage"): show_config_entities
+        and coordinator.supports_configuration_setting("partial_opening_percentage"),
+        ("select", "opening_direction"): show_config_entities
+        and coordinator.supports_configuration_setting("opening_direction"),
+        ("select", "encoder"): show_config_entities
+        and coordinator.supports_configuration_setting("encoder"),
+        ("button", "calibrate"): show_config_entities
+        and coordinator.supports_configuration_command("calibrate"),
+        **{
+            ("number", key): show_config_entities
+            and coordinator.supports_configuration_setting(key)
+            for key in ("auto_close_time", "partial_auto_close_time", "preflash")
+        },
+    }
+    registry = er.async_get(hass)
+    for (platform, key), is_supported in supported.items():
+        if is_supported:
+            continue
         entity_id = registry.async_get_entity_id(platform, DOMAIN, f"{entry.entry_id}_{key}")
         if entity_id is not None and registry.entities[entity_id].config_entry_id == entry.entry_id:
             registry.async_remove(entity_id)

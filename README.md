@@ -10,10 +10,14 @@ over the CAME Remote Protocol (CRP).
 ## Development status
 
 The current `develop` branch supports gate control, controller settings, and diagnostics. It supports local serial URLs, raw TCP serial bridges, and ESPHome
-`serial_proxy` URLs through `serialx`. ZBX7N is the first full gate-control
-profile. Additional controller profiles expose the partial-open action only
-when CAME's CRPServices table lists it; unknown controllers remain on the
-generic CRP diagnostics path.
+`serial_proxy` URLs through `serialx`. Auto-detect builds base profiles for
+recognized CRPServices class/board pairs and exposes only the safe commands
+declared for each model. ZN7 and ZBX7N have narrow overrides for physically
+verified behavior; identities absent from the catalogue remain
+diagnostics-only.
+
+Regenerate the bundled catalogue after updating the raw XML with
+`python scripts/generate_crpservices_catalog.py`.
 
 Device information displays manufacturer CAME, discovered model, firmware
 version, and hardware revision. Model and firmware are not separate sensor
@@ -48,6 +52,17 @@ at the fully open endpoint, so that state is normalized to 100%; closed is 0%. D
 motion, valid 0?100 values are exposed. The cover itself reports position only at
 confirmed endpoints. A stopped gate has unknown cover state; `gate_state` remains
 `stopped`.
+
+Configuration entities are hidden by default. Enable **Show configuration
+entities** in setup or reconfigure to show the settings mapped for the selected
+or auto-detected controller. See the [per-controller settings map](docs/controller-settings.md).
+The current map includes F11 encoder selection, F19/F20 auto-close times, and
+F21 pre-flash on profiles whose model data defines these one-byte registers.
+Their limits are read from the controller. Changes require a stationary gate,
+are sent once, and are verified by reading the value back.
+The configuration button **Calibrate gate** is available only for profiles whose
+CRPServices model data lists calibration. It requires a confirmed closed state
+and may move the gate.
 
 The configuration select **Opening direction (F54)** reads register 54 and writes
 it only when selected: left = 0, right = 1, viewed **from inside the property

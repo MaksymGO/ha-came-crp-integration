@@ -53,7 +53,12 @@ class CAMECRPErrorSensor(CAMECRPEntity, BinarySensorEntity):
 
     @property
     def available(self) -> bool:
-        return super().available and self.coordinator.data.get("error_code") is not None
+        data = self.coordinator.data or {}
+        return (
+            super().available
+            and data.get("error_code") is not None
+            and data.get("error_code_fresh", False)
+        )
 
     @property
     def is_on(self) -> bool | None:
@@ -106,6 +111,7 @@ class CAMECRPSafetyInputSensor(CAMECRPEntity, BinarySensorEntity):
             and function > 0
             and isinstance(states, dict)
             and self.input_key in states
+            and data.get("safety_inputs_fresh", False)
         )
 
     @property
@@ -123,4 +129,6 @@ class CAMECRPSafetyInputSensor(CAMECRPEntity, BinarySensorEntity):
             "bit": bit,
             "configuration_register": self.register,
             "configured_function": configuration.get(self.input_key),
+            "state_fresh": (self.coordinator.data or {}).get("safety_inputs_fresh"),
+            "state_age_seconds": (self.coordinator.data or {}).get("safety_inputs_age_seconds"),
         }

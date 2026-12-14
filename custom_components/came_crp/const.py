@@ -6,6 +6,7 @@ CONF_DEVICE_ADDRESS = "device_address"
 CONF_BAUDRATE = "baudrate"
 CONF_SCAN_INTERVAL = "scan_interval"
 CONF_DEBUG_SENSORS = "debug_sensors"
+CONF_SHOW_CONFIG_ENTITIES = "show_config_entities"
 CONF_ALLOW_COMMANDS_WITHOUT_STATE = "allow_commands_without_state"
 DEFAULT_SCAN_INTERVAL = 5
 

@@ -24,9 +24,17 @@ class CAMECRPGate(CAMECRPEntity, CoverEntity):
 
     @property
     def supported_features(self):
-        """Offer Stop only while controller reports active movement."""
+        """Hide movement controls unless state is fresh or state-less mode is enabled."""
+        data = self.coordinator.data or {}
+        state_is_fresh = bool(data.get("gate_state_fresh"))
+        if not state_is_fresh and not self.commands_available_without_state:
+            return CoverEntityFeature(0)
         features = CoverEntityFeature.OPEN | CoverEntityFeature.CLOSE
-        if self.is_opening or self.is_closing:
+        if (
+            state_is_fresh
+            and self.coordinator.supports_motion_command("stop")
+            and (self.is_opening or self.is_closing)
+        ):
             features |= CoverEntityFeature.STOP
         return features
 
@@ -36,8 +44,8 @@ class CAMECRPGate(CAMECRPEntity, CoverEntity):
 
     @property
     def available(self) -> bool:
-        """Keep controls available when configured and the serial stream is open."""
-        return super().available or self.commands_available_without_state
+        """Remain available to report unknown after the cached state expires."""
+        return super().available
 
     @property
     def gate_state(self):
@@ -65,6 +73,8 @@ class CAMECRPGate(CAMECRPEntity, CoverEntity):
     def extra_state_attributes(self):
         return {
             "gate_state": self.gate_state,
+            "gate_state_fresh": (self.coordinator.data or {}).get("gate_state_fresh"),
+            "gate_state_age_seconds": (self.coordinator.data or {}).get("gate_state_age_seconds"),
             "state_raw": (self.coordinator.data or {}).get("state_raw"),
         }
 

@@ -101,16 +101,50 @@ and are the values returned in the `INFORMATION` response after `03 00 10`.
 | ZLB30B | 4 | 5 | Yes |
 | ZVL2 | 51 | 1 | Yes |
 
-The integration offers the **Partial open** button for these detected or
-manually selected profiles. Other motion commands remain unavailable for these
-profiles unless separately mapped and validated. The table documents declared
-support, not physical testing of every model. ZBX7N is the only model in this
-list physically tested for `10 04` so far.
+The integration offers the **Partial open** button for the listed models when
+they are detected or selected. In Auto-detect mode, a base motion map is built
+from each model's XML `AllowedCommands`; a cover appears only if safe Open and
+Close commands are both declared. The table documents declared partial-open
+support, not physical testing of every model.
 
-The ZBX7N register F36 controls its configured partial travel and is exposed as
-a separate 10–80% setting. The button sends the controller's configured
-partial-open action; it does not write F36 and does not require an F36 register
-mapping on other models.
+Auto-detect uses the generated [CRPServices 2.8.3 model catalogue](../custom_components/came_crp/crpservices_models.json)
+as a base for every XML class/board pair, including models without a hand-written
+override. It maps only the non-destructive `open`/`opentotal`, `openpartial`,
+`close`, and `stop` commands declared for that model. Configuration resets,
+factory commands, and counter/error resets are never exposed as gate controls.
+The catalogue is generated from the raw XML by
+`scripts/generate_crpservices_catalog.py`. ZN7 and ZBX7N override only the
+known command and position differences.
+
+### ZN7 motion commands
+
+ZN7 is automation class `1`, board ID `2`. CRPServices lists action IDs `3`,
+`4`, `5`, and `129` (`opentotal`, `openpartial`, `close`, `stop`), which map
+to `10 03`, `10 04`, `10 05`, and `10 81` respectively. However, a physical
+test on ZN7 firmware 2.6.4 confirmed that `10 03` fully opens, `10 04` partially
+opens, and `10 05` closes, while `10 81` is acknowledged but has no stopping
+effect. `01` stops the gate and is therefore used by the integration. The same
+test reports that position updates work with F11 enabled and reach 100% at the
+fully open endpoint. Position decoding maps the open endpoint to 100%.
+
+The ZN7 register map includes F36 partial opening. Its runtime range is read
+from the controller; a user reported 10–100% on firmware 2.6.4. Writes are
+verified by reading the value back and are not retried.
+
+Configuration entities are hidden by default and are exposed according to the
+detected or selected model's setting map. F11, F19, F20, F21, F36, and F54
+availability by profile is listed in [`controller-settings.md`](controller-settings.md).
+Numeric ranges are read from the controller rather than assumed from another
+model. Writes require a stationary gate, are sent once, and are verified by
+reading the value back. The Partial
+open button sends the controller's configured partial-open action; it does not
+write F36 and does not require an F36 register mapping on other models.
+
+CRPServices declares GateCommand ID 1 as `calibrate`. The configuration button
+maps it to action item `10 01` only for profiles whose `AllowedCommands` list
+contains ID 1; ZBKN does not list it. This action is not physically verified
+through the integration and may move the gate. The button requires a fresh
+closed state and sends the action at most once.
 
 `OPEN_PEDESTRIAN` (application command ID `64`, or `10 40` as an action item) is
 a distinct command from `OPEN_PARTIAL` (ID `4`, `10 04`). The model table lists
@@ -121,9 +155,23 @@ ID 64 for ZL65; this integration does not currently expose that separate action.
 The global SetUp Pro state enum includes opened (`16`), closed (`17`),
 part-opened (`18`), stopped (`19`), opening (`32`), closing (`33`), and
 part-opening (`34`). ZBX7N AUTOMATION replies use these values as `0x10`, `0x11`,
-`0x12`, `0x13`, `0x20`, `0x21`, and `0x22` respectively. This decoding and the position
-byte have been validated against ZBX7N; other profile state behavior still
-needs physical confirmation.
+`0x12`, `0x13`, `0x20`, `0x21`, and `0x22` respectively. The state decoding
+and position byte have been validated against ZBX7N and reported as working on
+ZN7 firmware 2.6.4; other profile state behavior still needs physical
+confirmation.
+
+## Polling and freshness
+
+Each state-category read is handled independently. A missing or malformed
+reply does not abort the remaining reads in that poll cycle. The integration
+keeps each category's last valid reply for up to 15 seconds, or twice the
+configured polling interval when that is longer. Entities expose freshness and
+age metadata; once the cache expires, the value becomes unknown. The cover
+withholds stateful controls when its state is stale, and gate commands and
+setting writes check a newly received state before acting. The optional
+state-less command setting is an explicit override and never authorizes a
+command from the cached state. Safety-input entities become unavailable when
+their live read is missed.
 
 ZBX7N register reads return a length-prefixed response containing status,
 register ID, metadata, minimum, maximum, and current value. For the one-byte
@@ -132,8 +180,10 @@ body, and the current value is byte 9 (one-based positions). A live F36 read
 reported minimum `0x0A` (10%), maximum `0x50` (80%), and current value `0x14`
 (20%). The integration reads these bounds from the controller for each poll and
 again before a write; the number entity uses the reported bounds and rejects
-values outside them. Register names and meanings are model-specific. F36 and F54
-interpretations must not be applied to other boards without their own mapping.
+values outside them. Register names and meanings are model-specific. For
+example, ZLJ24 register 36 is an opening delay, not partial-opening percentage;
+F36/F54 entities are therefore selected from the per-model map rather than from
+register number alone.
 
 ## ZN7 through the RSE socket
 

@@ -55,14 +55,45 @@ transport or framing layer.
 
 ## Gate control and direction
 
-ZBX7N exposes a cover with Open (`10 02`), Close (`10 05`) and Stop (`01`).
-Gate state comes from AUTOMATION, not command acknowledgments. A separate enum
-sensor includes stopped/partial states. The `Position` sensor exposes the percentage byte in the ZBX7N AUTOMATION reply.
+ZN7 and ZBX7N expose covers with model-specific motion commands. On ZN7,
+Open is `10 03`, Close is `10 05`, Stop is `01`, and Partial open is `10 04`.
+On ZBX7N, Open is `10 02`, Close is `10 05`, Stop is `01`, and Partial open
+is `10 04`. ZN7 `10 81` is acknowledged by the tested firmware but does not
+stop motion. Gate state comes from AUTOMATION replies, not command
+acknowledgments. A separate enum sensor includes stopped/partial states.
+The `Position` sensor exposes the percentage byte in the AUTOMATION reply for
+both profiles when the controller encoder function (F11) is enabled.
+
+With **Auto-detect**, the integration matches the INFORMATION class/board pair
+against a generated catalogue of CRPServices 2.8.3. Recognized controllers get
+the safe motion commands declared for that model and supported register/input
+metadata; models absent from the catalogue remain diagnostics-only. ZN7 and
+ZBX7N apply explicit overrides for their tested command and position behavior.
 The controller encoder function (F11) must be enabled for percentage values to be
 reported; with F11 disabled, position may be unavailable. Open endpoint value 99 is
 normalized to 100%, and closed is 0%. During movement, valid 0?100 values are
 reported. The cover reports position only at confirmed endpoints. A stopped gate has
 unknown cover state, with `gate_state: stopped`. The polling interval is configurable (1, 2, 5, or 10 seconds; default 5). Serial connections default to 38400 baud.
+
+Configuration entities are hidden by default. Enable **Show configuration
+entities** in setup or reconfigure to show settings mapped for the selected or
+auto-detected controller; see the [controller settings map](../../docs/controller-settings.md).
+Mapped profiles may also expose F11 encoder selection and F19/F20/F21 settings.
+The integration uses the controller-reported ranges, only writes while the gate
+is stationary, verifies each value by reading it back, and never retries a write.
+Profiles that list the CRPServices calibration command also expose a **Calibrate
+gate** button here. It requires a confirmed closed state, may move the gate, and
+has not been physically verified through this integration.
+
+Polling tolerates a missing or malformed reply to an individual read and continues
+the cycle. The integration keeps the last valid value for up to 15 seconds, or
+twice the configured polling interval if that is longer, and exposes a freshness
+flag and age where applicable. After that period, state values become unknown.
+Gate commands and configuration writes require a newly read gate state before
+they are sent; cached state is never used to authorize an action. The optional
+**Allow commands without state** setting bypasses that check explicitly. Safety
+input entities become unavailable as soon as their live read is missed, so an
+old clear/blocked value cannot be mistaken for a current reading.
 
 The opening direction select reads and writes F54 (register 54): 0 left, 1 right,
 viewed from inside the property looking out. It changes the actual controller
