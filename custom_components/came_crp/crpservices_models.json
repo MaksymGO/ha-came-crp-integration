@@ -1,0 +1,3940 @@
+{
+  "source_version": "2.8.3",
+  "models": [
+    {
+      "name": "zbke",
+      "class_id": 1,
+      "board_id": 1,
+      "commands": [
+        1,
+        3,
+        4,
+        5,
+        8,
+        9,
+        129,
+        131,
+        135
+      ],
+      "command_names": {
+        "1": "calibrate",
+        "3": "opentotal",
+        "4": "openpartial",
+        "5": "close",
+        "8": "openclose",
+        "9": "sequential",
+        "129": "stop",
+        "131": "hw_reset",
+        "135": "errors_reset"
+      },
+      "safety_enable_mask": 3855,
+      "registers": [
+        {
+          "id": 1,
+          "name": "zbke_enablestop",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 2,
+          "name": "zbke_fotocx",
+          "size": 1,
+          "control_item": 22
+        },
+        {
+          "id": 3,
+          "name": "zbke_fotocy",
+          "size": 1,
+          "control_item": 22
+        },
+        {
+          "id": 4,
+          "name": "zbke_fotocz",
+          "size": 1,
+          "control_item": 22
+        },
+        {
+          "id": 5,
+          "name": "zbke_servicestest",
+          "size": 1,
+          "control_item": 111
+        },
+        {
+          "id": 30,
+          "name": "zbke_ralvelocityopen",
+          "size": 1,
+          "control_item": 120
+        },
+        {
+          "id": 34,
+          "name": "zbke_sensibility",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 35,
+          "name": "zbke_sensibilityral",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 36,
+          "name": "zbke_pedestriancourse",
+          "size": 1,
+          "control_item": 123
+        },
+        {
+          "id": 37,
+          "name": "zbke_openral",
+          "size": 1,
+          "control_item": 126
+        },
+        {
+          "id": 38,
+          "name": "zbke_closeral",
+          "size": 1,
+          "control_item": 126
+        },
+        {
+          "id": 6,
+          "name": "zbke_manpresent",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 7,
+          "name": "zbke_commandmode27",
+          "size": 1,
+          "control_item": 112
+        },
+        {
+          "id": 11,
+          "name": "zbke_setup",
+          "size": 1,
+          "control_item": 114
+        },
+        {
+          "id": 14,
+          "name": "zbke_typedevice",
+          "size": 1,
+          "control_item": 115
+        },
+        {
+          "id": 19,
+          "name": "zbke_tca",
+          "size": 1,
+          "control_item": 54
+        },
+        {
+          "id": 20,
+          "name": "zbke_tca_ped",
+          "size": 1,
+          "control_item": 54
+        },
+        {
+          "id": 21,
+          "name": "zbke_preflash",
+          "size": 1,
+          "control_item": 222
+        },
+        {
+          "id": 25,
+          "name": "zbke_courtesylamptime",
+          "size": 1,
+          "control_item": 223
+        },
+        {
+          "id": 10,
+          "name": "zbke_openlight",
+          "size": 1,
+          "control_item": 117
+        },
+        {
+          "id": 18,
+          "name": "zbke_lamp",
+          "size": 1,
+          "control_item": 116
+        }
+      ]
+    },
+    {
+      "name": "rbe4",
+      "class_id": 80,
+      "board_id": 1,
+      "commands": [
+        131,
+        133
+      ],
+      "command_names": {
+        "131": "hw_reset",
+        "133": "factory"
+      },
+      "safety_enable_mask": null,
+      "registers": [
+        {
+          "id": 2,
+          "name": "rbe4_output1mode",
+          "size": 1,
+          "control_item": 282
+        },
+        {
+          "id": 6,
+          "name": "rbe4_output1time",
+          "size": 1,
+          "control_item": 283
+        },
+        {
+          "id": 3,
+          "name": "rbe4_output2mode",
+          "size": 1,
+          "control_item": 282
+        },
+        {
+          "id": 7,
+          "name": "rbe4_output2time",
+          "size": 1,
+          "control_item": 283
+        },
+        {
+          "id": 4,
+          "name": "rbe4_output3mode",
+          "size": 1,
+          "control_item": 282
+        },
+        {
+          "id": 8,
+          "name": "rbe4_output3time",
+          "size": 1,
+          "control_item": 283
+        },
+        {
+          "id": 5,
+          "name": "rbe4_output4mode",
+          "size": 1,
+          "control_item": 282
+        },
+        {
+          "id": 9,
+          "name": "rbe4_output4time",
+          "size": 1,
+          "control_item": 283
+        },
+        {
+          "id": 1,
+          "name": "rbe4_decodetype",
+          "size": 1,
+          "control_item": 281
+        },
+        {
+          "id": 12,
+          "name": "rbe4_enableclock",
+          "size": 1,
+          "control_item": 284
+        },
+        {
+          "id": 15,
+          "name": "rbe4_enableselflearning",
+          "size": 1,
+          "control_item": 284
+        }
+      ]
+    },
+    {
+      "name": "iors485",
+      "class_id": 80,
+      "board_id": 2,
+      "commands": [],
+      "command_names": {},
+      "safety_enable_mask": null,
+      "registers": []
+    },
+    {
+      "name": "zp11",
+      "class_id": 11,
+      "board_id": 1,
+      "commands": [
+        2,
+        5,
+        129
+      ],
+      "command_names": {
+        "2": "open",
+        "5": "close",
+        "129": "stop"
+      },
+      "safety_enable_mask": null,
+      "registers": [
+        {
+          "id": 4,
+          "name": "crp_language",
+          "size": 1,
+          "control_item": 0
+        },
+        {
+          "id": 12,
+          "name": "crp_totalrun",
+          "size": 1,
+          "control_item": 4
+        },
+        {
+          "id": 13,
+          "name": "crp_mantainancerun",
+          "size": 1,
+          "control_item": 4
+        },
+        {
+          "id": 16,
+          "name": "zp11_openspeed",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 17,
+          "name": "zp11_closespeed",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 18,
+          "name": "zp11_approachspeed",
+          "size": 1,
+          "control_item": 43
+        },
+        {
+          "id": 19,
+          "name": "zp11_coursetime",
+          "size": 1,
+          "control_item": 237
+        },
+        {
+          "id": 20,
+          "name": "zp11_autoclosetime",
+          "size": 1,
+          "control_item": 45
+        },
+        {
+          "id": 14,
+          "name": "zp11_partialopenvalue",
+          "size": 2,
+          "control_item": 46
+        },
+        {
+          "id": 15,
+          "name": "zp11_pharmacyopenvalue",
+          "size": 2,
+          "control_item": 47
+        },
+        {
+          "id": 1,
+          "name": "zp11_sensor1",
+          "size": 1,
+          "control_item": 29
+        },
+        {
+          "id": 2,
+          "name": "zp11_sensor2",
+          "size": 1,
+          "control_item": 30
+        },
+        {
+          "id": 5,
+          "name": "zp11_photocell",
+          "size": 1,
+          "control_item": 31
+        },
+        {
+          "id": 6,
+          "name": "zp11_opmode",
+          "size": 1,
+          "control_item": 236
+        },
+        {
+          "id": 8,
+          "name": "zp11_photosap",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 7,
+          "name": "zp11_testphoto",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 21,
+          "name": "zp11_lock",
+          "size": 1,
+          "control_item": 32
+        },
+        {
+          "id": 22,
+          "name": "zp11_opendirection",
+          "size": 1,
+          "control_item": 33
+        },
+        {
+          "id": 9,
+          "name": "zp11_batterymode",
+          "size": 1,
+          "control_item": 34
+        },
+        {
+          "id": 11,
+          "name": "zp11_battery",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 23,
+          "name": "zp11_closeforce",
+          "size": 1,
+          "control_item": 48
+        },
+        {
+          "id": 24,
+          "name": "zp11_enableautomatic",
+          "size": 1,
+          "control_item": 2
+        },
+        {
+          "id": 25,
+          "name": "zp11_enableonlyexit",
+          "size": 1,
+          "control_item": 2
+        },
+        {
+          "id": 26,
+          "name": "zp11_enableonlyenter",
+          "size": 1,
+          "control_item": 2
+        },
+        {
+          "id": 27,
+          "name": "zp11_enableclose",
+          "size": 1,
+          "control_item": 2
+        },
+        {
+          "id": 28,
+          "name": "zp11_enableopen",
+          "size": 1,
+          "control_item": 2
+        },
+        {
+          "id": 29,
+          "name": "zp11_enableautomanual",
+          "size": 1,
+          "control_item": 2
+        },
+        {
+          "id": 30,
+          "name": "zp11_enablemanual",
+          "size": 1,
+          "control_item": 2
+        },
+        {
+          "id": 31,
+          "name": "zp11_enablepartial",
+          "size": 1,
+          "control_item": 2
+        },
+        {
+          "id": 32,
+          "name": "zp11_enablepharmacy",
+          "size": 1,
+          "control_item": 2
+        },
+        {
+          "id": 33,
+          "name": "zp11_enablecleaning",
+          "size": 1,
+          "control_item": 2
+        }
+      ]
+    },
+    {
+      "name": "zl39",
+      "class_id": 4,
+      "board_id": 1,
+      "commands": [
+        1,
+        2,
+        5,
+        8,
+        129,
+        131,
+        133,
+        135
+      ],
+      "command_names": {
+        "1": "calibrate",
+        "2": "open",
+        "5": "close",
+        "8": "openclose",
+        "129": "stop",
+        "131": "hw_reset",
+        "133": "factory",
+        "135": "errors_reset"
+      },
+      "safety_enable_mask": 7,
+      "registers": [
+        {
+          "id": 1,
+          "name": "zl39_enablestop",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 2,
+          "name": "zl39_fotocx",
+          "size": 1,
+          "control_item": 35
+        },
+        {
+          "id": 3,
+          "name": "zl39_fotocy",
+          "size": 1,
+          "control_item": 35
+        },
+        {
+          "id": 5,
+          "name": "zl39_servicestest",
+          "size": 1,
+          "control_item": 52
+        },
+        {
+          "id": 9,
+          "name": "zl39_french",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 28,
+          "name": "zl39_openspeed",
+          "size": 1,
+          "control_item": 68
+        },
+        {
+          "id": 29,
+          "name": "zl39_closespeed",
+          "size": 1,
+          "control_item": 68
+        },
+        {
+          "id": 30,
+          "name": "zl39_ralvelocityopen",
+          "size": 1,
+          "control_item": 59
+        },
+        {
+          "id": 31,
+          "name": "zl39_ralvelocityclose",
+          "size": 1,
+          "control_item": 224
+        },
+        {
+          "id": 33,
+          "name": "zl39_adjustmentvelocity",
+          "size": 1,
+          "control_item": 59
+        },
+        {
+          "id": 34,
+          "name": "zl39_sensibility",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 35,
+          "name": "zl39_sensibilityral",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 37,
+          "name": "zl39_openral",
+          "size": 1,
+          "control_item": 60
+        },
+        {
+          "id": 38,
+          "name": "zl39_closeral",
+          "size": 1,
+          "control_item": 61
+        },
+        {
+          "id": 19,
+          "name": "zl39_tca",
+          "size": 1,
+          "control_item": 54
+        },
+        {
+          "id": 21,
+          "name": "zl39_preflash",
+          "size": 1,
+          "control_item": 62
+        },
+        {
+          "id": 22,
+          "name": "zl39_coursetime",
+          "size": 1,
+          "control_item": 229
+        },
+        {
+          "id": 25,
+          "name": "zl39_courtesylamptime",
+          "size": 1,
+          "control_item": 223
+        },
+        {
+          "id": 10,
+          "name": "zl39_openlight",
+          "size": 1,
+          "control_item": 305
+        },
+        {
+          "id": 6,
+          "name": "zl39_manpresent",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 11,
+          "name": "zl39_setup",
+          "size": 1,
+          "control_item": 38
+        },
+        {
+          "id": 14,
+          "name": "zl39_typedevice",
+          "size": 1,
+          "control_item": 115
+        },
+        {
+          "id": 46,
+          "name": "zl39_barlength",
+          "size": 1,
+          "control_item": 75
+        }
+      ]
+    },
+    {
+      "name": "zl39ex",
+      "class_id": 4,
+      "board_id": 4,
+      "commands": [
+        1,
+        2,
+        5,
+        8,
+        129,
+        131,
+        135
+      ],
+      "command_names": {
+        "1": "calibrate",
+        "2": "open",
+        "5": "close",
+        "8": "openclose",
+        "129": "stop",
+        "131": "hw_reset",
+        "135": "errors_reset"
+      },
+      "safety_enable_mask": 7,
+      "registers": [
+        {
+          "id": 1,
+          "name": "zl39ex_enablestop",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 2,
+          "name": "zl39ex_fotocx",
+          "size": 1,
+          "control_item": 35
+        },
+        {
+          "id": 3,
+          "name": "zl39ex_fotocy",
+          "size": 1,
+          "control_item": 35
+        },
+        {
+          "id": 28,
+          "name": "zl39ex_openspeed",
+          "size": 1,
+          "control_item": 68
+        },
+        {
+          "id": 29,
+          "name": "zl39ex_closespeed",
+          "size": 1,
+          "control_item": 68
+        },
+        {
+          "id": 30,
+          "name": "zl39ex_ralvelocityopen",
+          "size": 1,
+          "control_item": 69
+        },
+        {
+          "id": 31,
+          "name": "zl39ex_ralvelocityclose",
+          "size": 1,
+          "control_item": 69
+        },
+        {
+          "id": 34,
+          "name": "zl39ex_sensibility",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 35,
+          "name": "zl39ex_sensibilityral",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 37,
+          "name": "zl39ex_openral",
+          "size": 1,
+          "control_item": 70
+        },
+        {
+          "id": 38,
+          "name": "zl39ex_closeral",
+          "size": 1,
+          "control_item": 72
+        },
+        {
+          "id": 19,
+          "name": "zl39ex_tca",
+          "size": 1,
+          "control_item": 54
+        },
+        {
+          "id": 21,
+          "name": "zl39ex_preflash",
+          "size": 1,
+          "control_item": 62
+        },
+        {
+          "id": 11,
+          "name": "zl39ex_setup",
+          "size": 1,
+          "control_item": 38
+        }
+      ]
+    },
+    {
+      "name": "zlb30a",
+      "class_id": 4,
+      "board_id": 3,
+      "commands": [
+        1,
+        2,
+        5,
+        8,
+        9,
+        129,
+        131,
+        133,
+        135
+      ],
+      "command_names": {
+        "1": "calibrate",
+        "2": "open",
+        "5": "close",
+        "8": "openclose",
+        "9": "sequential",
+        "129": "stop",
+        "131": "hw_reset",
+        "133": "factory",
+        "135": "errors_reset"
+      },
+      "safety_enable_mask": 15,
+      "registers": [
+        {
+          "id": 1,
+          "name": "zlb30a_enablestop",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 2,
+          "name": "zlb30a_fotocx",
+          "size": 1,
+          "control_item": 26
+        },
+        {
+          "id": 3,
+          "name": "zlb30a_fotocy",
+          "size": 1,
+          "control_item": 26
+        },
+        {
+          "id": 4,
+          "name": "zlb30a_fotocz",
+          "size": 1,
+          "control_item": 26
+        },
+        {
+          "id": 5,
+          "name": "zlb30a_servicestest",
+          "size": 1,
+          "control_item": 111
+        },
+        {
+          "id": 9,
+          "name": "zlb30a_french",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 28,
+          "name": "zlb30a_openspeed",
+          "size": 1,
+          "control_item": 49
+        },
+        {
+          "id": 29,
+          "name": "zlb30a_closespeed",
+          "size": 1,
+          "control_item": 53
+        },
+        {
+          "id": 34,
+          "name": "zlb30a_sensibility",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 54,
+          "name": "zlb30a_direction",
+          "size": 1,
+          "control_item": 302
+        },
+        {
+          "id": 19,
+          "name": "zlb30a_tca",
+          "size": 1,
+          "control_item": 54
+        },
+        {
+          "id": 21,
+          "name": "zlb30a_preflash",
+          "size": 1,
+          "control_item": 62
+        },
+        {
+          "id": 10,
+          "name": "zlb30a_openlight",
+          "size": 1,
+          "control_item": 305
+        },
+        {
+          "id": 18,
+          "name": "zlb30a_lamp",
+          "size": 1,
+          "control_item": 131
+        },
+        {
+          "id": 6,
+          "name": "zlb30a_manpresent",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 14,
+          "name": "zlb30a_typedevice",
+          "size": 1,
+          "control_item": 115
+        },
+        {
+          "id": 17,
+          "name": "zlb30a_lock",
+          "size": 1,
+          "control_item": 202
+        },
+        {
+          "id": 49,
+          "name": "zlb30a_serial",
+          "size": 1,
+          "control_item": 234
+        },
+        {
+          "id": 70,
+          "name": "zlb30a_fafcoutputs",
+          "size": 1,
+          "control_item": 232
+        },
+        {
+          "id": 72,
+          "name": "zlb30a_decodetype",
+          "size": 1,
+          "control_item": 279
+        },
+        {
+          "id": 75,
+          "name": "zlb30a_incopencount",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 78,
+          "name": "zlb30a_rilbarfall",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 46,
+          "name": "zlb30a_barlength",
+          "size": 1,
+          "control_item": 77
+        }
+      ]
+    },
+    {
+      "name": "zlb30b",
+      "class_id": 4,
+      "board_id": 5,
+      "commands": [
+        1,
+        3,
+        4,
+        5,
+        8,
+        9,
+        129,
+        131,
+        133,
+        135
+      ],
+      "command_names": {
+        "1": "calibrate",
+        "3": "opentotal",
+        "4": "openpartial",
+        "5": "close",
+        "8": "openclose",
+        "9": "sequential",
+        "129": "stop",
+        "131": "hw_reset",
+        "133": "factory",
+        "135": "errors_reset"
+      },
+      "safety_enable_mask": 15,
+      "registers": [
+        {
+          "id": 1,
+          "name": "zlb30b_enablestop",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 2,
+          "name": "zlb30b_fotocx",
+          "size": 1,
+          "control_item": 27
+        },
+        {
+          "id": 3,
+          "name": "zlb30b_fotocy",
+          "size": 1,
+          "control_item": 27
+        },
+        {
+          "id": 4,
+          "name": "zlb30b_fotocz",
+          "size": 1,
+          "control_item": 27
+        },
+        {
+          "id": 5,
+          "name": "zlb30b_servicestest",
+          "size": 1,
+          "control_item": 40
+        },
+        {
+          "id": 9,
+          "name": "zlb30b_french",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 28,
+          "name": "zlb30b_openspeed",
+          "size": 1,
+          "control_item": 49
+        },
+        {
+          "id": 29,
+          "name": "zlb30b_closespeed",
+          "size": 1,
+          "control_item": 53
+        },
+        {
+          "id": 34,
+          "name": "zlb30b_sensibility",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 54,
+          "name": "zlb30b_direction",
+          "size": 1,
+          "control_item": 302
+        },
+        {
+          "id": 19,
+          "name": "zlb30b_tca",
+          "size": 1,
+          "control_item": 54
+        },
+        {
+          "id": 21,
+          "name": "zlb30b_preflash",
+          "size": 1,
+          "control_item": 62
+        },
+        {
+          "id": 10,
+          "name": "zlb30b_openlight",
+          "size": 1,
+          "control_item": 305
+        },
+        {
+          "id": 18,
+          "name": "zlb30b_lamp",
+          "size": 1,
+          "control_item": 233
+        },
+        {
+          "id": 6,
+          "name": "zlb30b_manpresent",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 14,
+          "name": "zlb30b_typedevice",
+          "size": 1,
+          "control_item": 115
+        },
+        {
+          "id": 49,
+          "name": "zlb30b_serial",
+          "size": 1,
+          "control_item": 231
+        },
+        {
+          "id": 93,
+          "name": "zlb30b_serial2",
+          "size": 1,
+          "control_item": 256
+        },
+        {
+          "id": 75,
+          "name": "zlb30b_incopencount",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 76,
+          "name": "zlb30b_decodetype",
+          "size": 1,
+          "control_item": 279
+        },
+        {
+          "id": 78,
+          "name": "zlb30b_rilbarfall",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 98,
+          "name": "zlb30b_fafcoutputs",
+          "size": 1,
+          "control_item": 232
+        },
+        {
+          "id": 137,
+          "name": "zlb30b_language",
+          "size": 1,
+          "control_item": 7
+        },
+        {
+          "id": 135,
+          "name": "zlb30b_barlength",
+          "size": 1,
+          "control_item": 76
+        }
+      ]
+    },
+    {
+      "name": "tor200",
+      "class_id": 32,
+      "board_id": 2,
+      "commands": [
+        1,
+        3,
+        5,
+        129
+      ],
+      "command_names": {
+        "1": "calibrate",
+        "3": "opentotal",
+        "5": "close",
+        "129": "stop"
+      },
+      "safety_enable_mask": 7,
+      "registers": [
+        {
+          "id": 1,
+          "name": "tor200_enablestop",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 2,
+          "name": "tor200_fotocx",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 3,
+          "name": "tor200_fotocy",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 28,
+          "name": "tor200_openspeed",
+          "size": 1,
+          "control_item": 50
+        },
+        {
+          "id": 29,
+          "name": "tor200_closespeed",
+          "size": 1,
+          "control_item": 66
+        },
+        {
+          "id": 30,
+          "name": "tor200_slowdownspeedopen",
+          "size": 1,
+          "control_item": 91
+        },
+        {
+          "id": 31,
+          "name": "tor200_slowdownspeedclose",
+          "size": 1,
+          "control_item": 91
+        },
+        {
+          "id": 34,
+          "name": "tor200_coursesens",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 35,
+          "name": "tor200_slowdownsens",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 54,
+          "name": "tor200_direction",
+          "size": 1,
+          "control_item": 238
+        },
+        {
+          "id": 19,
+          "name": "tor200_autoclosetime",
+          "size": 1,
+          "control_item": 54
+        },
+        {
+          "id": 21,
+          "name": "tor200_preflashingtime",
+          "size": 1,
+          "control_item": 62
+        },
+        {
+          "id": 37,
+          "name": "tor200_slowdownopen",
+          "size": 1,
+          "control_item": 90
+        },
+        {
+          "id": 38,
+          "name": "tor200_slowdownclose",
+          "size": 1,
+          "control_item": 90
+        },
+        {
+          "id": 39,
+          "name": "tor200_approachopening",
+          "size": 1,
+          "control_item": 134
+        },
+        {
+          "id": 40,
+          "name": "tor200_approachclosing",
+          "size": 1,
+          "control_item": 134
+        },
+        {
+          "id": 53,
+          "name": "tor200_antipassback",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 55,
+          "name": "tor200_siren",
+          "size": 1,
+          "control_item": 57
+        }
+      ]
+    },
+    {
+      "name": "tor300",
+      "class_id": 32,
+      "board_id": 3,
+      "commands": [
+        1,
+        3,
+        5,
+        129,
+        131,
+        135
+      ],
+      "command_names": {
+        "1": "calibrate",
+        "3": "opentotal",
+        "5": "close",
+        "129": "stop",
+        "131": "hw_reset",
+        "135": "errors_reset"
+      },
+      "safety_enable_mask": 7,
+      "registers": [
+        {
+          "id": 1,
+          "name": "tor300_enablestop",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 2,
+          "name": "tor300_fotocx",
+          "size": 1,
+          "control_item": 106
+        },
+        {
+          "id": 3,
+          "name": "tor300_fotocy",
+          "size": 1,
+          "control_item": 106
+        },
+        {
+          "id": 28,
+          "name": "tor300_openspeed",
+          "size": 1,
+          "control_item": 50
+        },
+        {
+          "id": 29,
+          "name": "tor300_closespeed",
+          "size": 1,
+          "control_item": 66
+        },
+        {
+          "id": 30,
+          "name": "tor300_ralvelocityopen",
+          "size": 1,
+          "control_item": 67
+        },
+        {
+          "id": 31,
+          "name": "tor300_ralvelocityclose",
+          "size": 1,
+          "control_item": 67
+        },
+        {
+          "id": 34,
+          "name": "tor300_sensibility",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 35,
+          "name": "tor300_sensibilityral",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 54,
+          "name": "tor300_direction",
+          "size": 1,
+          "control_item": 104
+        },
+        {
+          "id": 57,
+          "name": "tor300_offset",
+          "size": 1,
+          "control_item": 125
+        },
+        {
+          "id": 19,
+          "name": "tor300_tca",
+          "size": 1,
+          "control_item": 57
+        },
+        {
+          "id": 21,
+          "name": "tor300_preflash",
+          "size": 1,
+          "control_item": 222
+        },
+        {
+          "id": 62,
+          "name": "tor300_restoretime",
+          "size": 1,
+          "control_item": 63
+        },
+        {
+          "id": 53,
+          "name": "tor300_antipassback",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 55,
+          "name": "tor300_siren",
+          "size": 1,
+          "control_item": 57
+        },
+        {
+          "id": 72,
+          "name": "tor300_inputs",
+          "size": 1,
+          "control_item": 107
+        }
+      ]
+    },
+    {
+      "name": "tor500",
+      "class_id": 32,
+      "board_id": 5,
+      "commands": [
+        1,
+        2,
+        5,
+        10,
+        11,
+        12,
+        129,
+        131
+      ],
+      "command_names": {
+        "1": "calibrate",
+        "2": "open",
+        "5": "close",
+        "10": "align",
+        "11": "free",
+        "12": "resume",
+        "129": "stop",
+        "131": "hw_reset"
+      },
+      "safety_enable_mask": 986911,
+      "registers": [
+        {
+          "id": 1,
+          "name": "tor500_coursepower",
+          "size": 2,
+          "control_item": 49
+        },
+        {
+          "id": 2,
+          "name": "tor500_courseslowdown",
+          "size": 2,
+          "control_item": 224
+        },
+        {
+          "id": 3,
+          "name": "tor500_coursehold",
+          "size": 2,
+          "control_item": 225
+        },
+        {
+          "id": 6,
+          "name": "tor500_invitationspace",
+          "size": 2,
+          "control_item": 65
+        },
+        {
+          "id": 16,
+          "name": "tor500_coursedirection",
+          "size": 1,
+          "control_item": 103
+        },
+        {
+          "id": 17,
+          "name": "tor500_alarmspace",
+          "size": 2,
+          "control_item": 220
+        },
+        {
+          "id": 18,
+          "name": "tor500_maximumtorque",
+          "size": 1,
+          "control_item": 62
+        },
+        {
+          "id": 19,
+          "name": "tor500_inputversus",
+          "size": 2,
+          "control_item": 105
+        },
+        {
+          "id": 22,
+          "name": "tor500_slowdownspace",
+          "size": 1,
+          "control_item": 222
+        },
+        {
+          "id": 5,
+          "name": "tor500_invitationtime",
+          "size": 1,
+          "control_item": 220
+        },
+        {
+          "id": 20,
+          "name": "tor500_approchtime",
+          "size": 1,
+          "control_item": 63
+        },
+        {
+          "id": 21,
+          "name": "tor500_restoretime",
+          "size": 1,
+          "control_item": 226
+        },
+        {
+          "id": 8,
+          "name": "tor500_enablestop",
+          "size": 2,
+          "control_item": 5
+        },
+        {
+          "id": 9,
+          "name": "tor500_enablefoto1",
+          "size": 2,
+          "control_item": 5
+        },
+        {
+          "id": 10,
+          "name": "tor500_enablefoto2",
+          "size": 2,
+          "control_item": 5
+        },
+        {
+          "id": 11,
+          "name": "tor500_enableemergency",
+          "size": 2,
+          "control_item": 5
+        },
+        {
+          "id": 12,
+          "name": "tor500_enabletamper",
+          "size": 2,
+          "control_item": 5
+        },
+        {
+          "id": 15,
+          "name": "tor500_audiovolume",
+          "size": 1,
+          "control_item": 62
+        }
+      ]
+    },
+    {
+      "name": "zm3",
+      "class_id": 2,
+      "board_id": 2,
+      "commands": [
+        1,
+        2,
+        4,
+        5,
+        8,
+        9,
+        129,
+        131,
+        133,
+        135
+      ],
+      "command_names": {
+        "1": "calibrate",
+        "2": "open",
+        "4": "openpartial",
+        "5": "close",
+        "8": "openclose",
+        "9": "sequential",
+        "129": "stop",
+        "131": "hw_reset",
+        "133": "factory",
+        "135": "errors_reset"
+      },
+      "safety_enable_mask": 15,
+      "registers": [
+        {
+          "id": 1,
+          "name": "zm3_enablestop",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 2,
+          "name": "zm3_fotocx",
+          "size": 1,
+          "control_item": 200
+        },
+        {
+          "id": 3,
+          "name": "zm3_fotocy",
+          "size": 1,
+          "control_item": 200
+        },
+        {
+          "id": 4,
+          "name": "zm3_fotocz",
+          "size": 1,
+          "control_item": 200
+        },
+        {
+          "id": 5,
+          "name": "zm3_servicestest",
+          "size": 1,
+          "control_item": 111
+        },
+        {
+          "id": 9,
+          "name": "zm3_french",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 13,
+          "name": "zm3_closeforce",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 16,
+          "name": "zm3_encoder",
+          "size": 1,
+          "control_item": 207
+        },
+        {
+          "id": 17,
+          "name": "zm3_limit_type",
+          "size": 1,
+          "control_item": 208
+        },
+        {
+          "id": 23,
+          "name": "zm3_slowdown",
+          "size": 1,
+          "control_item": 213
+        },
+        {
+          "id": 24,
+          "name": "zm3_costolarun",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 27,
+          "name": "zm3_costolaslowdown",
+          "size": 2,
+          "control_item": 5
+        },
+        {
+          "id": 32,
+          "name": "zm3_closecostola",
+          "size": 1,
+          "control_item": 215
+        },
+        {
+          "id": 33,
+          "name": "zm3_closecostola_m1",
+          "size": 1,
+          "control_item": 215
+        },
+        {
+          "id": 34,
+          "name": "zm3_sensibility",
+          "size": 1,
+          "control_item": 214
+        },
+        {
+          "id": 35,
+          "name": "zm3_sensibilityral",
+          "size": 1,
+          "control_item": 214
+        },
+        {
+          "id": 37,
+          "name": "zm3_openral",
+          "size": 1,
+          "control_item": 57
+        },
+        {
+          "id": 38,
+          "name": "zm3_closeral",
+          "size": 1,
+          "control_item": 57
+        },
+        {
+          "id": 39,
+          "name": "zm3_openral_m1",
+          "size": 1,
+          "control_item": 57
+        },
+        {
+          "id": 40,
+          "name": "zm3_closeral_m1",
+          "size": 1,
+          "control_item": 57
+        },
+        {
+          "id": 46,
+          "name": "zm3_opencostola",
+          "size": 1,
+          "control_item": 215
+        },
+        {
+          "id": 47,
+          "name": "zm3_opencostola_m1",
+          "size": 1,
+          "control_item": 215
+        },
+        {
+          "id": 6,
+          "name": "zm3_manpresent",
+          "size": 1,
+          "control_item": 205
+        },
+        {
+          "id": 14,
+          "name": "zm3_lock",
+          "size": 1,
+          "control_item": 203
+        },
+        {
+          "id": 28,
+          "name": "zm3_greenmode",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 67,
+          "name": "zm3_typedevice",
+          "size": 1,
+          "control_item": 115
+        },
+        {
+          "id": 68,
+          "name": "zm3_decodetype",
+          "size": 1,
+          "control_item": 279
+        },
+        {
+          "id": 69,
+          "name": "zm3_enableselflearning",
+          "size": 1,
+          "control_item": 284
+        },
+        {
+          "id": 70,
+          "name": "zm3_freeobstacle",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 10,
+          "name": "zm3_automatic",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 11,
+          "name": "zm3_preflash",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 19,
+          "name": "zm3_autoclosetime",
+          "size": 2,
+          "control_item": 217
+        },
+        {
+          "id": 21,
+          "name": "zm3_preflashingtime",
+          "size": 1,
+          "control_item": 57
+        },
+        {
+          "id": 22,
+          "name": "zm3_coursetime",
+          "size": 2,
+          "control_item": 218
+        },
+        {
+          "id": 36,
+          "name": "zm3_delayopen_m1",
+          "size": 1,
+          "control_item": 62
+        },
+        {
+          "id": 44,
+          "name": "zm3_partialopen_time",
+          "size": 1,
+          "control_item": 219
+        },
+        {
+          "id": 45,
+          "name": "zm3_slowdown_time",
+          "size": 1,
+          "control_item": 220
+        },
+        {
+          "id": 48,
+          "name": "zm3_delayclose_m2",
+          "size": 1,
+          "control_item": 57
+        },
+        {
+          "id": 49,
+          "name": "zm3_partialclosetime",
+          "size": 2,
+          "control_item": 217
+        },
+        {
+          "id": 7,
+          "name": "zm3_commandmode27",
+          "size": 1,
+          "control_item": 112
+        },
+        {
+          "id": 8,
+          "name": "zm3_commandmode23p",
+          "size": 1,
+          "control_item": 113
+        },
+        {
+          "id": 25,
+          "name": "zm3_aux",
+          "size": 1,
+          "control_item": 210
+        },
+        {
+          "id": 18,
+          "name": "zm3_lamp",
+          "size": 1,
+          "control_item": 209
+        },
+        {
+          "id": 12,
+          "name": "zm3_shotariete",
+          "size": 1,
+          "control_item": 203
+        },
+        {
+          "id": 43,
+          "name": "zm3_shotariete_time",
+          "size": 1,
+          "control_item": 63
+        },
+        {
+          "id": 42,
+          "name": "zm3_locktime",
+          "size": 1,
+          "control_item": 134
+        },
+        {
+          "id": 20,
+          "name": "zm3_engines",
+          "size": 1,
+          "control_item": 211
+        },
+        {
+          "id": 26,
+          "name": "zm3_engine_type",
+          "size": 1,
+          "control_item": 212
+        }
+      ]
+    },
+    {
+      "name": "zn7",
+      "class_id": 1,
+      "board_id": 2,
+      "commands": [
+        1,
+        3,
+        4,
+        5,
+        8,
+        9,
+        129,
+        131,
+        133,
+        135
+      ],
+      "command_names": {
+        "1": "calibrate",
+        "3": "opentotal",
+        "4": "openpartial",
+        "5": "close",
+        "8": "openclose",
+        "9": "sequential",
+        "129": "stop",
+        "131": "hw_reset",
+        "133": "factory",
+        "135": "errors_reset"
+      },
+      "safety_enable_mask": 3847,
+      "registers": [
+        {
+          "id": 12,
+          "name": "zn7_startral",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 28,
+          "name": "zn7_speed",
+          "size": 1,
+          "control_item": 49
+        },
+        {
+          "id": 30,
+          "name": "zn7_ralvelocity",
+          "size": 1,
+          "control_item": 101
+        },
+        {
+          "id": 34,
+          "name": "zn7_sensibility",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 35,
+          "name": "zn7_sensibilityral",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 36,
+          "name": "zn7_pedestriancourse",
+          "size": 1,
+          "control_item": 122
+        },
+        {
+          "id": 37,
+          "name": "zn7_openral",
+          "size": 1,
+          "control_item": 240
+        },
+        {
+          "id": 38,
+          "name": "zn7_closeral",
+          "size": 1,
+          "control_item": 240
+        },
+        {
+          "id": 54,
+          "name": "zn7_direction",
+          "size": 1,
+          "control_item": 302
+        },
+        {
+          "id": 1,
+          "name": "zn7_enablestop",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 2,
+          "name": "zn7_fotocx",
+          "size": 1,
+          "control_item": 23
+        },
+        {
+          "id": 3,
+          "name": "zn7_fotocy",
+          "size": 1,
+          "control_item": 23
+        },
+        {
+          "id": 5,
+          "name": "zn7_servicestest",
+          "size": 1,
+          "control_item": 36
+        },
+        {
+          "id": 9,
+          "name": "zn7_french",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 65,
+          "name": "zn7_rioout1",
+          "size": 1,
+          "control_item": 290
+        },
+        {
+          "id": 66,
+          "name": "zn7_rioout2",
+          "size": 1,
+          "control_item": 290
+        },
+        {
+          "id": 67,
+          "name": "zn7_rioout3",
+          "size": 1,
+          "control_item": 291
+        },
+        {
+          "id": 68,
+          "name": "zn7_rioout4",
+          "size": 1,
+          "control_item": 291
+        },
+        {
+          "id": 7,
+          "name": "zn7_commandmode27",
+          "size": 1,
+          "control_item": 118
+        },
+        {
+          "id": 8,
+          "name": "zn7_commandmode23p",
+          "size": 1,
+          "control_item": 271
+        },
+        {
+          "id": 6,
+          "name": "zn7_manpresent",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 11,
+          "name": "zn7_encoder",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 14,
+          "name": "zn7_typedevice",
+          "size": 1,
+          "control_item": 115
+        },
+        {
+          "id": 76,
+          "name": "zn7_decodetype",
+          "size": 1,
+          "control_item": 279
+        },
+        {
+          "id": 19,
+          "name": "zn7_tca",
+          "size": 1,
+          "control_item": 54
+        },
+        {
+          "id": 20,
+          "name": "zn7_tca_ped",
+          "size": 1,
+          "control_item": 54
+        },
+        {
+          "id": 21,
+          "name": "zn7_preflash",
+          "size": 1,
+          "control_item": 62
+        },
+        {
+          "id": 71,
+          "name": "zn7_partialopen_time",
+          "size": 1,
+          "control_item": 228
+        },
+        {
+          "id": 10,
+          "name": "zn7_openlight",
+          "size": 1,
+          "control_item": 117
+        },
+        {
+          "id": 18,
+          "name": "zn7_lamp",
+          "size": 1,
+          "control_item": 233
+        },
+        {
+          "id": 77,
+          "name": "zn7_motortype",
+          "size": 1,
+          "control_item": 292
+        },
+        {
+          "id": 82,
+          "name": "zn7_motortorque",
+          "size": 1,
+          "control_item": 251
+        }
+      ]
+    },
+    {
+      "name": "zn7v",
+      "class_id": 1,
+      "board_id": 3,
+      "commands": [
+        1,
+        3,
+        4,
+        5,
+        8,
+        9,
+        129,
+        131,
+        133,
+        135
+      ],
+      "command_names": {
+        "1": "calibrate",
+        "3": "opentotal",
+        "4": "openpartial",
+        "5": "close",
+        "8": "openclose",
+        "9": "sequential",
+        "129": "stop",
+        "131": "hw_reset",
+        "133": "factory",
+        "135": "errors_reset"
+      },
+      "safety_enable_mask": 3847,
+      "registers": [
+        {
+          "id": 12,
+          "name": "zn7v_startral",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 28,
+          "name": "zn7v_speed",
+          "size": 1,
+          "control_item": 49
+        },
+        {
+          "id": 30,
+          "name": "zn7v_ralvelocity",
+          "size": 1,
+          "control_item": 246
+        },
+        {
+          "id": 33,
+          "name": "zn7v_adjustmentvelocity",
+          "size": 1,
+          "control_item": 69
+        },
+        {
+          "id": 34,
+          "name": "zn7v_sensibility",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 35,
+          "name": "zn7v_sensibilityral",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 36,
+          "name": "zn7v_pedestriancourse",
+          "size": 1,
+          "control_item": 122
+        },
+        {
+          "id": 37,
+          "name": "zn7v_openral",
+          "size": 1,
+          "control_item": 240
+        },
+        {
+          "id": 38,
+          "name": "zn7v_closeral",
+          "size": 1,
+          "control_item": 240
+        },
+        {
+          "id": 54,
+          "name": "zn7v_direction",
+          "size": 1,
+          "control_item": 302
+        },
+        {
+          "id": 1,
+          "name": "zn7v_enablestop",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 2,
+          "name": "zn7v_fotocx",
+          "size": 1,
+          "control_item": 23
+        },
+        {
+          "id": 3,
+          "name": "zn7v_fotocy",
+          "size": 1,
+          "control_item": 23
+        },
+        {
+          "id": 5,
+          "name": "zn7v_servicestest",
+          "size": 1,
+          "control_item": 36
+        },
+        {
+          "id": 9,
+          "name": "zn7v_french",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 65,
+          "name": "zn7v_rioout1",
+          "size": 1,
+          "control_item": 290
+        },
+        {
+          "id": 66,
+          "name": "zn7v_rioout2",
+          "size": 1,
+          "control_item": 290
+        },
+        {
+          "id": 67,
+          "name": "zn7v_rioout3",
+          "size": 1,
+          "control_item": 291
+        },
+        {
+          "id": 68,
+          "name": "zn7v_rioout4",
+          "size": 1,
+          "control_item": 291
+        },
+        {
+          "id": 7,
+          "name": "zn7v_commandmode27",
+          "size": 1,
+          "control_item": 118
+        },
+        {
+          "id": 8,
+          "name": "zn7v_commandmode23p",
+          "size": 1,
+          "control_item": 271
+        },
+        {
+          "id": 6,
+          "name": "zn7v_manpresent",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 11,
+          "name": "zn7v_encoder",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 14,
+          "name": "zn7v_typedevice",
+          "size": 1,
+          "control_item": 115
+        },
+        {
+          "id": 76,
+          "name": "zn7v_decodetype",
+          "size": 1,
+          "control_item": 279
+        },
+        {
+          "id": 19,
+          "name": "zn7v_tca",
+          "size": 1,
+          "control_item": 54
+        },
+        {
+          "id": 20,
+          "name": "zn7v_tca_ped",
+          "size": 1,
+          "control_item": 54
+        },
+        {
+          "id": 21,
+          "name": "zn7v_preflash",
+          "size": 1,
+          "control_item": 62
+        },
+        {
+          "id": 10,
+          "name": "zn7v_openlight",
+          "size": 1,
+          "control_item": 117
+        },
+        {
+          "id": 18,
+          "name": "zn7v_lamp",
+          "size": 1,
+          "control_item": 233
+        },
+        {
+          "id": 77,
+          "name": "zn7v_motortype",
+          "size": 1,
+          "control_item": 293
+        },
+        {
+          "id": 82,
+          "name": "zn7v_motortorque",
+          "size": 1,
+          "control_item": 251
+        }
+      ]
+    },
+    {
+      "name": "zn8",
+      "class_id": 1,
+      "board_id": 6,
+      "commands": [
+        1,
+        3,
+        4,
+        5,
+        8,
+        9,
+        129,
+        131,
+        133,
+        135,
+        136
+      ],
+      "command_names": {
+        "1": "calibrate",
+        "3": "opentotal",
+        "4": "openpartial",
+        "5": "close",
+        "8": "openclose",
+        "9": "sequential",
+        "129": "stop",
+        "131": "hw_reset",
+        "133": "factory",
+        "135": "errors_reset",
+        "136": "partial_counters_reset"
+      },
+      "safety_enable_mask": 3871,
+      "registers": [
+        {
+          "id": 12,
+          "name": "zn8_startral",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 28,
+          "name": "zn8_openspeed",
+          "size": 1,
+          "control_item": 50
+        },
+        {
+          "id": 29,
+          "name": "zn8_closespeed",
+          "size": 1,
+          "control_item": 50
+        },
+        {
+          "id": 30,
+          "name": "zn8_ralvelocityopen",
+          "size": 1,
+          "control_item": 137
+        },
+        {
+          "id": 31,
+          "name": "zn8_ralvelocityclose",
+          "size": 1,
+          "control_item": 137
+        },
+        {
+          "id": 34,
+          "name": "zn8_sensibility",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 35,
+          "name": "zn8_sensibilityral",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 36,
+          "name": "zn8_pedestriancourse",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 37,
+          "name": "zn8_openral",
+          "size": 1,
+          "control_item": 44
+        },
+        {
+          "id": 38,
+          "name": "zn8_closeral",
+          "size": 1,
+          "control_item": 44
+        },
+        {
+          "id": 54,
+          "name": "zn8_direction",
+          "size": 1,
+          "control_item": 302
+        },
+        {
+          "id": 1,
+          "name": "zn8_enablestop",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 2,
+          "name": "zn8_fotocx",
+          "size": 1,
+          "control_item": 25
+        },
+        {
+          "id": 3,
+          "name": "zn8_fotocy",
+          "size": 1,
+          "control_item": 25
+        },
+        {
+          "id": 4,
+          "name": "zn8_fotocz",
+          "size": 1,
+          "control_item": 25
+        },
+        {
+          "id": 92,
+          "name": "zn8_fotock",
+          "size": 1,
+          "control_item": 25
+        },
+        {
+          "id": 5,
+          "name": "zn8_servicestest",
+          "size": 1,
+          "control_item": 40
+        },
+        {
+          "id": 9,
+          "name": "zn8_french",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 65,
+          "name": "zn8_rioout1",
+          "size": 1,
+          "control_item": 290
+        },
+        {
+          "id": 66,
+          "name": "zn8_rioout2",
+          "size": 1,
+          "control_item": 290
+        },
+        {
+          "id": 67,
+          "name": "zn8_rioout3",
+          "size": 1,
+          "control_item": 255
+        },
+        {
+          "id": 68,
+          "name": "zn8_rioout4",
+          "size": 1,
+          "control_item": 255
+        },
+        {
+          "id": 7,
+          "name": "zn8_commandmode27",
+          "size": 1,
+          "control_item": 112
+        },
+        {
+          "id": 95,
+          "name": "zn8_aux",
+          "size": 1,
+          "control_item": 54
+        },
+        {
+          "id": 6,
+          "name": "zn8_manpresent",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 11,
+          "name": "zn8_encoder",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 14,
+          "name": "zn8_typedevice",
+          "size": 1,
+          "control_item": 115
+        },
+        {
+          "id": 49,
+          "name": "zn8_serial",
+          "size": 1,
+          "control_item": 230
+        },
+        {
+          "id": 58,
+          "name": "zn8_maintenancelimit",
+          "size": 1,
+          "control_item": 55
+        },
+        {
+          "id": 76,
+          "name": "zn8_decodetype",
+          "size": 1,
+          "control_item": 279
+        },
+        {
+          "id": 96,
+          "name": "zn8_freeobstacle",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 137,
+          "name": "zn8_language",
+          "size": 1,
+          "control_item": 7
+        },
+        {
+          "id": 19,
+          "name": "zn8_tca",
+          "size": 1,
+          "control_item": 54
+        },
+        {
+          "id": 20,
+          "name": "zn8_tca_ped",
+          "size": 1,
+          "control_item": 54
+        },
+        {
+          "id": 21,
+          "name": "zn8_preflash",
+          "size": 1,
+          "control_item": 62
+        },
+        {
+          "id": 25,
+          "name": "zn8_courtesylamptime",
+          "size": 1,
+          "control_item": 223
+        },
+        {
+          "id": 10,
+          "name": "zn8_openlight",
+          "size": 1,
+          "control_item": 124
+        },
+        {
+          "id": 18,
+          "name": "zn8_lamp",
+          "size": 1,
+          "control_item": 116
+        },
+        {
+          "id": 130,
+          "name": "zn8_engine_type",
+          "size": 1,
+          "control_item": 216
+        }
+      ]
+    },
+    {
+      "name": "zvl2",
+      "class_id": 51,
+      "board_id": 1,
+      "commands": [
+        1,
+        2,
+        4,
+        5,
+        9,
+        129,
+        131,
+        135
+      ],
+      "command_names": {
+        "1": "calibrate",
+        "2": "open",
+        "4": "openpartial",
+        "5": "close",
+        "9": "sequential",
+        "129": "stop",
+        "131": "hw_reset",
+        "135": "errors_reset"
+      },
+      "safety_enable_mask": 2,
+      "registers": [
+        {
+          "id": 2,
+          "name": "zvl2_fotocx",
+          "size": 1,
+          "control_item": 297
+        },
+        {
+          "id": 6,
+          "name": "zvl2_manpresent",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 8,
+          "name": "zvl2_partialopenenable",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 12,
+          "name": "zvl2_startral",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 24,
+          "name": "zvl2_motordelay",
+          "size": 1,
+          "control_item": 298
+        },
+        {
+          "id": 28,
+          "name": "zvl2_workspeed",
+          "size": 1,
+          "control_item": 299
+        },
+        {
+          "id": 30,
+          "name": "zvl2_ralspeed",
+          "size": 1,
+          "control_item": 300
+        },
+        {
+          "id": 34,
+          "name": "zvl2_sensitivity",
+          "size": 1,
+          "control_item": 301
+        },
+        {
+          "id": 36,
+          "name": "zvl2_partialopen",
+          "size": 1,
+          "control_item": 248
+        }
+      ]
+    },
+    {
+      "name": "zl65",
+      "class_id": 2,
+      "board_id": 3,
+      "commands": [
+        1,
+        2,
+        4,
+        5,
+        8,
+        9,
+        64,
+        129,
+        131,
+        133,
+        135
+      ],
+      "command_names": {
+        "1": "calibrate",
+        "2": "open",
+        "4": "openpartial",
+        "5": "close",
+        "8": "openclose",
+        "9": "sequential",
+        "64": "openpedestrian",
+        "129": "stop",
+        "131": "hw_reset",
+        "133": "factory",
+        "135": "errors_reset"
+      },
+      "safety_enable_mask": 3847,
+      "registers": [
+        {
+          "id": 1,
+          "name": "zl65_enablestop",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 2,
+          "name": "zl65_fotocx",
+          "size": 1,
+          "control_item": 22
+        },
+        {
+          "id": 3,
+          "name": "zl65_fotocy",
+          "size": 1,
+          "control_item": 22
+        },
+        {
+          "id": 5,
+          "name": "zl65_servicestest",
+          "size": 1,
+          "control_item": 36
+        },
+        {
+          "id": 9,
+          "name": "zl65_french",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 65,
+          "name": "zl65_rioout1",
+          "size": 1,
+          "control_item": 290
+        },
+        {
+          "id": 66,
+          "name": "zl65_rioout2",
+          "size": 1,
+          "control_item": 290
+        },
+        {
+          "id": 67,
+          "name": "zl65_rioout3",
+          "size": 1,
+          "control_item": 291
+        },
+        {
+          "id": 68,
+          "name": "zl65_rioout4",
+          "size": 1,
+          "control_item": 291
+        },
+        {
+          "id": 6,
+          "name": "zl65_manpresent",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 14,
+          "name": "zl65_typedevice",
+          "size": 1,
+          "control_item": 115
+        },
+        {
+          "id": 72,
+          "name": "zl65_decodetype",
+          "size": 1,
+          "control_item": 279
+        },
+        {
+          "id": 7,
+          "name": "zl65_commandmode27",
+          "size": 1,
+          "control_item": 118
+        },
+        {
+          "id": 8,
+          "name": "zl65_commandmode23p",
+          "size": 1,
+          "control_item": 119
+        },
+        {
+          "id": 10,
+          "name": "zl65_openlight",
+          "size": 1,
+          "control_item": 235
+        },
+        {
+          "id": 18,
+          "name": "zl65_lamp",
+          "size": 1,
+          "control_item": 233
+        },
+        {
+          "id": 11,
+          "name": "zl65_encoder",
+          "size": 1,
+          "control_item": 114
+        },
+        {
+          "id": 12,
+          "name": "zl65_startral",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 13,
+          "name": "zl65_closeforce",
+          "size": 1,
+          "control_item": 294
+        },
+        {
+          "id": 28,
+          "name": "zl65_openspeed",
+          "size": 1,
+          "control_item": 227
+        },
+        {
+          "id": 30,
+          "name": "zl65_ralvelocity",
+          "size": 1,
+          "control_item": 137
+        },
+        {
+          "id": 33,
+          "name": "zl65_adjustmentvelocity",
+          "size": 1,
+          "control_item": 51
+        },
+        {
+          "id": 34,
+          "name": "zl65_sensibility",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 35,
+          "name": "zl65_sensibilityral",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 36,
+          "name": "zl65_pedestriancourse",
+          "size": 1,
+          "control_item": 122
+        },
+        {
+          "id": 37,
+          "name": "zl65_openral_m1",
+          "size": 1,
+          "control_item": 64
+        },
+        {
+          "id": 38,
+          "name": "zl65_closeral_m1",
+          "size": 1,
+          "control_item": 44
+        },
+        {
+          "id": 39,
+          "name": "zl65_openacc_m1",
+          "size": 1,
+          "control_item": 63
+        },
+        {
+          "id": 40,
+          "name": "zl65_closeacc_m1",
+          "size": 1,
+          "control_item": 63
+        },
+        {
+          "id": 41,
+          "name": "zl65_openral_m2",
+          "size": 1,
+          "control_item": 44
+        },
+        {
+          "id": 42,
+          "name": "zl65_closeral_m2",
+          "size": 1,
+          "control_item": 44
+        },
+        {
+          "id": 43,
+          "name": "zl65_openacc_m2",
+          "size": 1,
+          "control_item": 63
+        },
+        {
+          "id": 44,
+          "name": "zl65_closeacc_m2",
+          "size": 1,
+          "control_item": 63
+        },
+        {
+          "id": 19,
+          "name": "zl65_tca",
+          "size": 1,
+          "control_item": 54
+        },
+        {
+          "id": 20,
+          "name": "zl65_tca_ped",
+          "size": 1,
+          "control_item": 54
+        },
+        {
+          "id": 21,
+          "name": "zl65_preflash",
+          "size": 1,
+          "control_item": 62
+        },
+        {
+          "id": 22,
+          "name": "zl65_coursetime",
+          "size": 1,
+          "control_item": 229
+        },
+        {
+          "id": 23,
+          "name": "zl65_openingdelay",
+          "size": 1,
+          "control_item": 62
+        },
+        {
+          "id": 24,
+          "name": "zl65_closingdelay",
+          "size": 1,
+          "control_item": 249
+        },
+        {
+          "id": 16,
+          "name": "zl65_shotariete",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 26,
+          "name": "zl65_shotariete_time",
+          "size": 1,
+          "control_item": 135
+        },
+        {
+          "id": 27,
+          "name": "zl65_locktime",
+          "size": 1,
+          "control_item": 136
+        },
+        {
+          "id": 46,
+          "name": "zl65_engines",
+          "size": 1,
+          "control_item": 211
+        },
+        {
+          "id": 73,
+          "name": "zl65_motortype",
+          "size": 1,
+          "control_item": 277
+        }
+      ]
+    },
+    {
+      "name": "zlj24",
+      "class_id": 2,
+      "board_id": 1,
+      "commands": [
+        1,
+        2,
+        4,
+        5,
+        8,
+        9,
+        129,
+        131,
+        133,
+        135
+      ],
+      "command_names": {
+        "1": "calibrate",
+        "2": "open",
+        "4": "openpartial",
+        "5": "close",
+        "8": "openclose",
+        "9": "sequential",
+        "129": "stop",
+        "131": "hw_reset",
+        "133": "factory",
+        "135": "errors_reset"
+      },
+      "safety_enable_mask": 15,
+      "registers": [
+        {
+          "id": 1,
+          "name": "zlj24_enablestop",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 2,
+          "name": "zlj24_fotocx",
+          "size": 1,
+          "control_item": 200
+        },
+        {
+          "id": 3,
+          "name": "zlj24_fotocy",
+          "size": 1,
+          "control_item": 200
+        },
+        {
+          "id": 4,
+          "name": "zlj24_fotocz",
+          "size": 1,
+          "control_item": 200
+        },
+        {
+          "id": 5,
+          "name": "zlj24_servicestest",
+          "size": 1,
+          "control_item": 111
+        },
+        {
+          "id": 9,
+          "name": "zlj24_french",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 13,
+          "name": "zlj24_closeforce",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 16,
+          "name": "zlj24_encoder",
+          "size": 1,
+          "control_item": 207
+        },
+        {
+          "id": 17,
+          "name": "zlj24_limit_type",
+          "size": 1,
+          "control_item": 208
+        },
+        {
+          "id": 24,
+          "name": "zlj24_costolarun",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 27,
+          "name": "zlj24_costolaslowdown",
+          "size": 2,
+          "control_item": 5
+        },
+        {
+          "id": 32,
+          "name": "zlj24_closecostola_m2",
+          "size": 1,
+          "control_item": 215
+        },
+        {
+          "id": 33,
+          "name": "zlj24_closecostola_m1",
+          "size": 1,
+          "control_item": 215
+        },
+        {
+          "id": 34,
+          "name": "zlj24_sensibility",
+          "size": 2,
+          "control_item": 71
+        },
+        {
+          "id": 35,
+          "name": "zlj24_sensibilityral",
+          "size": 2,
+          "control_item": 71
+        },
+        {
+          "id": 37,
+          "name": "zlj24_openral",
+          "size": 2,
+          "control_item": 133
+        },
+        {
+          "id": 38,
+          "name": "zlj24_closeral",
+          "size": 2,
+          "control_item": 133
+        },
+        {
+          "id": 39,
+          "name": "zlj24_openral_m1",
+          "size": 2,
+          "control_item": 133
+        },
+        {
+          "id": 40,
+          "name": "zlj24_closeral_m1",
+          "size": 2,
+          "control_item": 133
+        },
+        {
+          "id": 46,
+          "name": "zlj24_opencostola",
+          "size": 1,
+          "control_item": 215
+        },
+        {
+          "id": 47,
+          "name": "zlj24_opencostola_m1",
+          "size": 1,
+          "control_item": 215
+        },
+        {
+          "id": 80,
+          "name": "zlj24_speed",
+          "size": 1,
+          "control_item": 100
+        },
+        {
+          "id": 81,
+          "name": "zlj24_ralspeed",
+          "size": 1,
+          "control_item": 58
+        },
+        {
+          "id": 6,
+          "name": "zlj24_manpresent",
+          "size": 1,
+          "control_item": 205
+        },
+        {
+          "id": 14,
+          "name": "zlj24_lock",
+          "size": 1,
+          "control_item": 203
+        },
+        {
+          "id": 83,
+          "name": "zlj24_decodetype",
+          "size": 1,
+          "control_item": 279
+        },
+        {
+          "id": 84,
+          "name": "zlj24_enableselflearning",
+          "size": 1,
+          "control_item": 284
+        },
+        {
+          "id": 85,
+          "name": "zlj24_freeobstacle",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 10,
+          "name": "zlj24_automatic",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 11,
+          "name": "zlj24_preflash",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 19,
+          "name": "zlj24_autoclosetime",
+          "size": 2,
+          "control_item": 217
+        },
+        {
+          "id": 21,
+          "name": "zlj24_preflashingtime",
+          "size": 1,
+          "control_item": 133
+        },
+        {
+          "id": 22,
+          "name": "zlj24_coursetime",
+          "size": 2,
+          "control_item": 218
+        },
+        {
+          "id": 36,
+          "name": "zlj24_delayopen_m1",
+          "size": 1,
+          "control_item": 62
+        },
+        {
+          "id": 44,
+          "name": "zlj24_partialopen_time",
+          "size": 1,
+          "control_item": 219
+        },
+        {
+          "id": 45,
+          "name": "zlj24_slowdown_time",
+          "size": 1,
+          "control_item": 220
+        },
+        {
+          "id": 48,
+          "name": "zlj24_delayclose_m2",
+          "size": 1,
+          "control_item": 57
+        },
+        {
+          "id": 49,
+          "name": "zlj24_partialclosetime",
+          "size": 2,
+          "control_item": 217
+        },
+        {
+          "id": 7,
+          "name": "zlj24_commandmode27",
+          "size": 1,
+          "control_item": 112
+        },
+        {
+          "id": 8,
+          "name": "zlj24_commandmode23p",
+          "size": 1,
+          "control_item": 113
+        },
+        {
+          "id": 25,
+          "name": "zlj24_aux",
+          "size": 1,
+          "control_item": 210
+        },
+        {
+          "id": 18,
+          "name": "zlj24_lamp",
+          "size": 1,
+          "control_item": 254
+        },
+        {
+          "id": 12,
+          "name": "zlj24_shotariete",
+          "size": 1,
+          "control_item": 203
+        },
+        {
+          "id": 43,
+          "name": "zlj24_shotariete_time",
+          "size": 1,
+          "control_item": 245
+        },
+        {
+          "id": 42,
+          "name": "zlj24_locktime",
+          "size": 1,
+          "control_item": 134
+        },
+        {
+          "id": 20,
+          "name": "zlj24_engines",
+          "size": 1,
+          "control_item": 211
+        },
+        {
+          "id": 26,
+          "name": "zlj24_engine_type",
+          "size": 1,
+          "control_item": 250
+        }
+      ]
+    },
+    {
+      "name": "tor400",
+      "class_id": 32,
+      "board_id": 4,
+      "commands": [
+        3,
+        5,
+        10,
+        11,
+        12,
+        129,
+        131,
+        135
+      ],
+      "command_names": {
+        "3": "opentotal",
+        "5": "close",
+        "10": "align",
+        "11": "free",
+        "12": "resume",
+        "129": "stop",
+        "131": "hw_reset",
+        "135": "errors_reset"
+      },
+      "safety_enable_mask": null,
+      "registers": [
+        {
+          "id": 29,
+          "name": "tor400_openspeed",
+          "size": 1,
+          "control_item": 50
+        },
+        {
+          "id": 30,
+          "name": "tor400_ralvelocityopen",
+          "size": 1,
+          "control_item": 241
+        },
+        {
+          "id": 31,
+          "name": "tor400_ralvelocityclose",
+          "size": 1,
+          "control_item": 242
+        },
+        {
+          "id": 32,
+          "name": "tor400_ralpartialopen",
+          "size": 1,
+          "control_item": 241
+        },
+        {
+          "id": 33,
+          "name": "tor400_adjustmentvelocity",
+          "size": 1,
+          "control_item": 241
+        },
+        {
+          "id": 34,
+          "name": "tor400_sensibility",
+          "size": 1,
+          "control_item": 63
+        },
+        {
+          "id": 36,
+          "name": "tor400_invitationspace",
+          "size": 1,
+          "control_item": 47
+        },
+        {
+          "id": 37,
+          "name": "tor400_openral",
+          "size": 1,
+          "control_item": 243
+        },
+        {
+          "id": 54,
+          "name": "tor400_inputversus",
+          "size": 1,
+          "control_item": 105
+        },
+        {
+          "id": 55,
+          "name": "tor400_alarmspace",
+          "size": 1,
+          "control_item": 65
+        },
+        {
+          "id": 57,
+          "name": "tor400_offset",
+          "size": 1,
+          "control_item": 48
+        },
+        {
+          "id": 77,
+          "name": "tor400_coursedirection",
+          "size": 1,
+          "control_item": 253
+        },
+        {
+          "id": 19,
+          "name": "tor400_tca",
+          "size": 1,
+          "control_item": 220
+        },
+        {
+          "id": 73,
+          "name": "tor400_approchtime",
+          "size": 1,
+          "control_item": 63
+        },
+        {
+          "id": 74,
+          "name": "tor400_restoretime",
+          "size": 1,
+          "control_item": 226
+        },
+        {
+          "id": 1,
+          "name": "tor400_enablestop",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 2,
+          "name": "tor400_enablefree",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 3,
+          "name": "tor400_enabletamper",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 76,
+          "name": "tor400_relebuzzer",
+          "size": 1,
+          "control_item": 252
+        }
+      ]
+    },
+    {
+      "name": "zl57",
+      "class_id": 3,
+      "board_id": 1,
+      "commands": [
+        1,
+        3,
+        4,
+        5,
+        8,
+        9,
+        129,
+        131,
+        133,
+        135
+      ],
+      "command_names": {
+        "1": "calibrate",
+        "3": "opentotal",
+        "4": "openpartial",
+        "5": "close",
+        "8": "openclose",
+        "9": "sequential",
+        "129": "stop",
+        "131": "hw_reset",
+        "133": "factory",
+        "135": "errors_reset"
+      },
+      "safety_enable_mask": 3847,
+      "registers": [
+        {
+          "id": 1,
+          "name": "zl57_enablestop",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 2,
+          "name": "zl57_fotocx",
+          "size": 1,
+          "control_item": 286
+        },
+        {
+          "id": 3,
+          "name": "zl57_fotocy",
+          "size": 1,
+          "control_item": 286
+        },
+        {
+          "id": 5,
+          "name": "zl57_servicestest",
+          "size": 1,
+          "control_item": 36
+        },
+        {
+          "id": 9,
+          "name": "zl57_french",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 65,
+          "name": "zl57_rioout1",
+          "size": 1,
+          "control_item": 295
+        },
+        {
+          "id": 66,
+          "name": "zl57_rioout2",
+          "size": 1,
+          "control_item": 295
+        },
+        {
+          "id": 67,
+          "name": "zl57_rioout3",
+          "size": 1,
+          "control_item": 296
+        },
+        {
+          "id": 68,
+          "name": "zl57_rioout4",
+          "size": 1,
+          "control_item": 296
+        },
+        {
+          "id": 7,
+          "name": "zl57_commandmode27",
+          "size": 1,
+          "control_item": 287
+        },
+        {
+          "id": 8,
+          "name": "zl57_commandmode23p",
+          "size": 1,
+          "control_item": 271
+        },
+        {
+          "id": 12,
+          "name": "zl57_startral",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 13,
+          "name": "zl57_closeforce",
+          "size": 1,
+          "control_item": 294
+        },
+        {
+          "id": 28,
+          "name": "zl57_openspeed",
+          "size": 1,
+          "control_item": 227
+        },
+        {
+          "id": 29,
+          "name": "zl57_closespeed",
+          "size": 1,
+          "control_item": 227
+        },
+        {
+          "id": 30,
+          "name": "zl57_ralspeed",
+          "size": 1,
+          "control_item": 51
+        },
+        {
+          "id": 33,
+          "name": "zl57_adjustmentvelocity",
+          "size": 1,
+          "control_item": 138
+        },
+        {
+          "id": 34,
+          "name": "zl57_sensibility",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 35,
+          "name": "zl57_sensibilityral",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 36,
+          "name": "zl57_pedestriancourse",
+          "size": 1,
+          "control_item": 122
+        },
+        {
+          "id": 41,
+          "name": "zl57_openral",
+          "size": 1,
+          "control_item": 133
+        },
+        {
+          "id": 42,
+          "name": "zl57_closeral",
+          "size": 1,
+          "control_item": 133
+        },
+        {
+          "id": 44,
+          "name": "zl57_closeacc_m2",
+          "size": 1,
+          "control_item": 63
+        },
+        {
+          "id": 47,
+          "name": "zl57_ralclosespeed",
+          "size": 1,
+          "control_item": 139
+        },
+        {
+          "id": 6,
+          "name": "zl57_manpresent",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 14,
+          "name": "zl57_typedevice",
+          "size": 1,
+          "control_item": 115
+        },
+        {
+          "id": 72,
+          "name": "zl57_decodetype",
+          "size": 1,
+          "control_item": 279
+        },
+        {
+          "id": 19,
+          "name": "zl57_tca",
+          "size": 1,
+          "control_item": 54
+        },
+        {
+          "id": 20,
+          "name": "zl57_tca_ped",
+          "size": 1,
+          "control_item": 54
+        },
+        {
+          "id": 21,
+          "name": "zl57_preflash",
+          "size": 1,
+          "control_item": 62
+        },
+        {
+          "id": 25,
+          "name": "zl57_courtesylamptime",
+          "size": 1,
+          "control_item": 223
+        },
+        {
+          "id": 10,
+          "name": "zl57_openlight",
+          "size": 1,
+          "control_item": 117
+        },
+        {
+          "id": 18,
+          "name": "zl57_lamp",
+          "size": 1,
+          "control_item": 239
+        },
+        {
+          "id": 78,
+          "name": "zl57_maximumtorque",
+          "size": 1,
+          "control_item": 251
+        }
+      ]
+    },
+    {
+      "name": "zbkn",
+      "class_id": 1,
+      "board_id": 5,
+      "commands": [
+        2,
+        3,
+        4,
+        5,
+        8,
+        9,
+        129,
+        131,
+        133,
+        135
+      ],
+      "command_names": {
+        "2": "open",
+        "3": "opentotal",
+        "4": "openpartial",
+        "5": "close",
+        "8": "openclose",
+        "9": "sequential",
+        "129": "stop",
+        "131": "hw_reset",
+        "133": "factory",
+        "135": "errors_reset"
+      },
+      "safety_enable_mask": 3847,
+      "registers": [
+        {
+          "id": 1,
+          "name": "zbkn_enablestop",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 2,
+          "name": "zbkn_fotocx",
+          "size": 1,
+          "control_item": 24
+        },
+        {
+          "id": 3,
+          "name": "zbkn_fotocy",
+          "size": 1,
+          "control_item": 24
+        },
+        {
+          "id": 5,
+          "name": "zbkn_servicestest",
+          "size": 1,
+          "control_item": 36
+        },
+        {
+          "id": 9,
+          "name": "zbkn_french",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 65,
+          "name": "zbkn_rioout1",
+          "size": 1,
+          "control_item": 290
+        },
+        {
+          "id": 66,
+          "name": "zbkn_rioout2",
+          "size": 1,
+          "control_item": 290
+        },
+        {
+          "id": 67,
+          "name": "zbkn_rioout3",
+          "size": 1,
+          "control_item": 291
+        },
+        {
+          "id": 68,
+          "name": "zbkn_rioout4",
+          "size": 1,
+          "control_item": 291
+        },
+        {
+          "id": 54,
+          "name": "zbkn_direction",
+          "size": 1,
+          "control_item": 302
+        },
+        {
+          "id": 71,
+          "name": "zbkn_partialopen_time",
+          "size": 1,
+          "control_item": 228
+        },
+        {
+          "id": 6,
+          "name": "zbkn_manpresent",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 14,
+          "name": "zbkn_typedevice",
+          "size": 1,
+          "control_item": 115
+        },
+        {
+          "id": 76,
+          "name": "zbkn_decodetype",
+          "size": 1,
+          "control_item": 279
+        },
+        {
+          "id": 19,
+          "name": "zbkn_tca",
+          "size": 1,
+          "control_item": 54
+        },
+        {
+          "id": 20,
+          "name": "zbkn_tca_ped",
+          "size": 1,
+          "control_item": 54
+        },
+        {
+          "id": 21,
+          "name": "zbkn_preflash",
+          "size": 1,
+          "control_item": 62
+        },
+        {
+          "id": 25,
+          "name": "zbkn_courtesylamptime",
+          "size": 1,
+          "control_item": 57
+        },
+        {
+          "id": 7,
+          "name": "zbkn_commandmode27",
+          "size": 1,
+          "control_item": 112
+        },
+        {
+          "id": 10,
+          "name": "zbkn_openlight",
+          "size": 1,
+          "control_item": 117
+        },
+        {
+          "id": 18,
+          "name": "zbkn_lamp",
+          "size": 1,
+          "control_item": 116
+        }
+      ]
+    },
+    {
+      "name": "zbx7n",
+      "class_id": 1,
+      "board_id": 4,
+      "commands": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        8,
+        9,
+        129,
+        131,
+        133,
+        135
+      ],
+      "command_names": {
+        "1": "calibrate",
+        "2": "open",
+        "3": "opentotal",
+        "4": "openpartial",
+        "5": "close",
+        "8": "openclose",
+        "9": "sequential",
+        "129": "stop",
+        "131": "hw_reset",
+        "133": "factory",
+        "135": "errors_reset"
+      },
+      "safety_enable_mask": 3847,
+      "registers": [
+        {
+          "id": 1,
+          "name": "zbx7n_enablestop",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 2,
+          "name": "zbx7n_fotocx",
+          "size": 1,
+          "control_item": 24
+        },
+        {
+          "id": 3,
+          "name": "zbx7n_fotocy",
+          "size": 1,
+          "control_item": 24
+        },
+        {
+          "id": 5,
+          "name": "zbx7n_servicestest",
+          "size": 1,
+          "control_item": 36
+        },
+        {
+          "id": 9,
+          "name": "zbx7n_french",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 65,
+          "name": "zbx7n_rioout1",
+          "size": 1,
+          "control_item": 290
+        },
+        {
+          "id": 66,
+          "name": "zbx7n_rioout2",
+          "size": 1,
+          "control_item": 290
+        },
+        {
+          "id": 67,
+          "name": "zbx7n_rioout3",
+          "size": 1,
+          "control_item": 291
+        },
+        {
+          "id": 68,
+          "name": "zbx7n_rioout4",
+          "size": 1,
+          "control_item": 291
+        },
+        {
+          "id": 11,
+          "name": "zbx7n_encoder",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 30,
+          "name": "zbx7n_ralvelocity",
+          "size": 1,
+          "control_item": 41
+        },
+        {
+          "id": 34,
+          "name": "zbx7n_sensibility",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 35,
+          "name": "zbx7n_sensibilityral",
+          "size": 1,
+          "control_item": 42
+        },
+        {
+          "id": 36,
+          "name": "zbx7n_pedestriancourse",
+          "size": 1,
+          "control_item": 122
+        },
+        {
+          "id": 37,
+          "name": "zbx7n_openral",
+          "size": 1,
+          "control_item": 240
+        },
+        {
+          "id": 38,
+          "name": "zbx7n_closeral",
+          "size": 1,
+          "control_item": 240
+        },
+        {
+          "id": 48,
+          "name": "zbx7n_cue",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 54,
+          "name": "zbx7n_direction",
+          "size": 1,
+          "control_item": 302
+        },
+        {
+          "id": 71,
+          "name": "zbx7n_partialopen_time",
+          "size": 1,
+          "control_item": 228
+        },
+        {
+          "id": 6,
+          "name": "zbx7n_manpresent",
+          "size": 1,
+          "control_item": 5
+        },
+        {
+          "id": 14,
+          "name": "zbx7n_typedevice",
+          "size": 1,
+          "control_item": 115
+        },
+        {
+          "id": 76,
+          "name": "zbx7n_decodetype",
+          "size": 1,
+          "control_item": 279
+        },
+        {
+          "id": 77,
+          "name": "zbx7n_motortype",
+          "size": 1,
+          "control_item": 278
+        },
+        {
+          "id": 19,
+          "name": "zbx7n_tca",
+          "size": 1,
+          "control_item": 54
+        },
+        {
+          "id": 20,
+          "name": "zbx7n_tca_ped",
+          "size": 1,
+          "control_item": 54
+        },
+        {
+          "id": 21,
+          "name": "zbx7n_preflash",
+          "size": 1,
+          "control_item": 62
+        },
+        {
+          "id": 7,
+          "name": "zbx7n_commandmode27",
+          "size": 1,
+          "control_item": 118
+        },
+        {
+          "id": 8,
+          "name": "zbx7n_commandmode23p",
+          "size": 1,
+          "control_item": 132
+        },
+        {
+          "id": 18,
+          "name": "zbx7n_lamp",
+          "size": 1,
+          "control_item": 131
+        }
+      ]
+    }
+  ]
+}

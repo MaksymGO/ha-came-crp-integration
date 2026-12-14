@@ -19,12 +19,20 @@ Read the repository-level `AGENTS.md` first. These notes apply to
 
 ## Controller profiles
 
-- Keep `generic` diagnostics-only.
-- Keep `motion_commands` per controller profile. Profiles that support only
-  `partial_open` must not accidentally expose a `cover` with Open/Close/Stop.
-- Add a register only when its meaning and value range are established for that
-  specific board. In particular, F36 and F54 mappings are currently ZBX7N
-  mappings; do not copy them to another controller without evidence.
+- Keep manually selected `generic` diagnostics-only. In Auto-detect mode, use
+  the generated CRPServices catalogue as the base profile when the INFORMATION
+  class/board identity exists in the XML catalogue; use `generic` only when no
+  XML identity matches.
+- Build safe motion commands from that model's active `AllowedCommands` entries
+  (`opentotal`/`open`, `openpartial`, `close`, `stop`). Never expose reset,
+  factory, counter-reset, or other commands through gate controls. A cover needs
+  mapped Open and Close; expose Stop only when mapped. Keep explicit profile
+  overrides for physically confirmed deviations, including ZN7 and ZBX7N.
+- Add settings only through the model-specific `configuration_settings` map,
+  based on that board's CRPServices register map. A register number alone does
+  not establish its meaning: for example, ZLJ24 register 36 is an opening delay,
+  not partial-opening percentage. Prefer controller-reported ranges and keep
+  physical verification status separate from static XML support.
 - The partial-open action is `10 04`. It uses the controller's own partial
   travel configuration; do not make F36 a prerequisite for other boards unless
   their protocol evidence requires it.

@@ -115,7 +115,8 @@ async def async_setup_entry(
     async_add_entities(
         CAMECRPSensor(coordinator, entry, description)
         for description in DESCRIPTIONS
-        if description.key not in {"gate_state", "gate_position"} or coordinator.supports_gate
+        if description.key != "gate_state" or coordinator.supports_gate
+        if description.key != "gate_position" or coordinator.supports_position
         if debug_sensors_enabled or description.key not in DEBUG_SENSOR_KEYS
     )
 
@@ -172,4 +173,12 @@ class CAMECRPSensor(CAMECRPEntity, SensorEntity):
             "last_transmitted_frame": self.coordinator.data.get(ATTR_LAST_TX),
             "last_received_frame": self.coordinator.data.get(ATTR_LAST_RX),
             "last_commands": self.coordinator.data.get(ATTR_LAST_COMMANDS),
+            "gate_state_fresh": self.coordinator.data.get("gate_state_fresh"),
+            "gate_state_age_seconds": self.coordinator.data.get("gate_state_age_seconds"),
+            "error_code_fresh": self.coordinator.data.get("error_code_fresh"),
+            "error_code_age_seconds": self.coordinator.data.get("error_code_age_seconds"),
+            "opening_count_fresh": self.coordinator.data.get("opening_count_fresh"),
+            "opening_count_age_seconds": self.coordinator.data.get("opening_count_age_seconds"),
+            "error_history_fresh": self.coordinator.data.get("error_history_fresh"),
+            "error_history_age_seconds": self.coordinator.data.get("error_history_age_seconds"),
         }

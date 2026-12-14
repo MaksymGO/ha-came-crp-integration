@@ -18,8 +18,11 @@ changing files there.
    model data, firmware analysis, a simulator, or physical hardware.
 3. Add only the capabilities supported by evidence for that model. A command
    listed for one board does not authorize the same command on every board.
-4. Keep the generic profile diagnostics-only. Do not guess registers, command
-   encodings, state meanings, direction, position, or F36 behavior.
+4. In Auto-detect mode, use the generated CRPServices catalogue as the base
+   profile for a matching class/board pair; apply explicit model overrides only
+   for known deviations or unverified protocol details. Manually selected
+   Generic remains diagnostics-only. Do not guess registers, state meanings,
+   direction, position, or F36 behavior beyond the XML and integration support.
 5. Update model detection, config-flow choices, translations, protocol docs,
    and focused tests together when adding a profile.
 

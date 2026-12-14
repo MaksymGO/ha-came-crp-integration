@@ -10,10 +10,12 @@
           "device_address": "CRP address",
           "transport_kind": "Connection type",
           "scan_interval": "Polling interval",
-          "debug_sensors": "Debug sensors",
-          "allow_commands_without_state": "Allow commands without controller state"
+          "allow_commands_without_state": "Allow commands without controller state",
+          "show_config_entities": "Show configuration entities",
+          "debug_sensors": "Debug sensors"
         },
         "data_description": {
+          "show_config_entities": "Show controller settings.",
           "allow_commands_without_state": "Allows commands while the serial connection is open without a valid status reply. Partial open skips its closed/stopped state check when the controller does not answer. Enable only if you accept that the gate position cannot be confirmed."
         }
       },
@@ -26,10 +28,12 @@
           "device_address": "CRP address",
           "transport_kind": "Connection type",
           "scan_interval": "Polling interval",
-          "debug_sensors": "Debug sensors",
-          "allow_commands_without_state": "Allow commands without controller state"
+          "allow_commands_without_state": "Allow commands without controller state",
+          "show_config_entities": "Show configuration entities",
+          "debug_sensors": "Debug sensors"
         },
         "data_description": {
+          "show_config_entities": "Show controller settings.",
           "allow_commands_without_state": "Allows commands while the serial connection is open without a valid status reply. Partial open skips its closed/stopped state check when the controller does not answer. Enable only if you accept that the gate position cannot be confirmed."
         }
       },
@@ -139,6 +143,9 @@
     "button": {
       "partial_open": {
         "name": "Partial open"
+      },
+      "calibrate": {
+        "name": "Calibrate gate"
       }
     },
     "select": {
@@ -148,11 +155,27 @@
           "left": "Left (viewed from inside)",
           "right": "Right (viewed from inside)"
         }
+      },
+      "encoder": {
+        "name": "Encoder (F11)",
+        "state": {
+          "enabled": "Enabled",
+          "disabled": "Disabled"
+        }
       }
     },
     "number": {
       "partial_opening_percentage": {
         "name": "Partial opening (F36)"
+      },
+      "auto_close_time": {
+        "name": "Auto-close time (F19)"
+      },
+      "partial_auto_close_time": {
+        "name": "Partial auto-close time (F20)"
+      },
+      "preflash": {
+        "name": "Pre-flash (F21)"
       }
     },
     "text": {

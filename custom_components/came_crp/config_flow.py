@@ -12,6 +12,7 @@ from .const import (
     CONF_BAUDRATE,
     CONF_DEBUG_SENSORS,
     CONF_DEVICE_ADDRESS,
+    CONF_SHOW_CONFIG_ENTITIES,
     DEFAULT_ADDRESS,
     DEFAULT_BAUDRATE,
     DEFAULT_SCAN_INTERVAL,
@@ -64,6 +65,10 @@ class CAMECRPConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Required(
                     CONF_ALLOW_COMMANDS_WITHOUT_STATE,
                     default=data.get(CONF_ALLOW_COMMANDS_WITHOUT_STATE, False),
+                ): bool,
+                vol.Required(
+                    CONF_SHOW_CONFIG_ENTITIES,
+                    default=data.get(CONF_SHOW_CONFIG_ENTITIES, False),
                 ): bool,
                 vol.Required(
                     CONF_DEBUG_SENSORS,

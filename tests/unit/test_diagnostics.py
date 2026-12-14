@@ -85,7 +85,10 @@ def runtime(hass, monkeypatch):
         module,
         "CRPTransport",
         lambda *args: types.SimpleNamespace(
-            async_connect=AsyncMock(), async_close=AsyncMock(), async_write=AsyncMock()
+            async_connect=AsyncMock(),
+            async_close=AsyncMock(),
+            async_write=AsyncMock(),
+            is_connected=True,
         ),
     )
 
@@ -197,7 +200,11 @@ async def test_error_entity_current_error_unknown_and_disconnection(runtime):
     assert sensor._attr_device_class == "problem"
     assert sensor._attr_entity_category == "diagnostic"
     for code, expected in ((0, False), (8, True), (14, True), (None, None)):
-        coordinator.data = {"available": True, "error_code": code}
+        coordinator.data = {
+            "available": True,
+            "error_code": code,
+            "error_code_fresh": code is not None,
+        }
         assert sensor.is_on is expected
         assert sensor.available is (code is not None)
         assert sensor.extra_state_attributes == {"error_code": code}
@@ -302,24 +309,44 @@ async def test_gate_state_from_controller(runtime, code, expected):
 
 async def test_gate_controls_use_exact_verified_commands_and_refresh(runtime):
     coordinator = make_coordinator(runtime, "zbx7n")
-    coordinator._async_request = AsyncMock(return_value=[response(b"\x10\x00")])
+    coordinator._async_request = AsyncMock(
+        side_effect=[
+            [response(STATE)],
+            [response(b"\x10\x00")],
+            [response(STATE)],
+            [response(b"\x10\x00")],
+            [response(STATE)],
+            [response(b"\x01\x00")],
+        ]
+    )
     coordinator.async_request_refresh = AsyncMock()
     for action, command in (("open", b"\x10\x02"), ("close", b"\x10\x05"), ("stop", b"\x01")):
-        coordinator._async_request.return_value = [response(command[:1] + b"\x00")]
         await coordinator.async_gate_command(action)
-        coordinator._async_request.assert_awaited_with(command)
-    assert coordinator._async_request.await_count == 3
+    assert [call.args[0] for call in coordinator._async_request.await_args_list] == [
+        b"\x03\x01",
+        b"\x10\x02",
+        b"\x03\x01",
+        b"\x10\x05",
+        b"\x03\x01",
+        b"\x01",
+    ]
+    assert coordinator._async_request.await_count == 6
     assert coordinator.async_request_refresh.await_count == 3
 
 
 @pytest.mark.parametrize("reply", [[], [b"\x10\xff"], [b"\x03\x00\x01\x10\x00"]])
 async def test_gate_command_requires_ack_without_retry(runtime, reply):
     coordinator = make_coordinator(runtime, "zbx7n")
-    coordinator._async_request = AsyncMock(return_value=[response(item) for item in reply])
+    coordinator._async_request = AsyncMock(
+        side_effect=[[response(STATE)], [response(item) for item in reply]]
+    )
     coordinator.async_request_refresh = AsyncMock()
     with pytest.raises(Exception, match="not acknowledged"):
         await coordinator.async_gate_command("open")
-    coordinator._async_request.assert_awaited_once_with(b"\x10\x02")
+    assert [call.args[0] for call in coordinator._async_request.await_args_list] == [
+        b"\x03\x01",
+        b"\x10\x02",
+    ]
     coordinator.async_request_refresh.assert_awaited_once()
 
 
@@ -403,7 +430,11 @@ async def test_cover_and_select_entities(runtime):
     coordinator = make_coordinator(runtime, "zbx7n")
     coordinator.async_gate_command = AsyncMock()
     coordinator.async_set_direction = AsyncMock()
-    entry = types.SimpleNamespace(entry_id="gate", data={}, runtime_data=coordinator)
+    entry = types.SimpleNamespace(
+        entry_id="gate",
+        data={"show_config_entities": True},
+        runtime_data=coordinator,
+    )
     entity = cover.CAMECRPGate(coordinator, entry)
     direction = select.CAMECRPDirection(coordinator, entry)
     for state, closed, opening, closing, position in [
@@ -416,7 +447,12 @@ async def test_cover_and_select_entities(runtime):
         ("stopped", None, False, False, None),
         (None, None, False, False, None),
     ]:
-        coordinator.data = {"available": True, "gate_state": state, "direction": "right"}
+        coordinator.data = {
+            "available": True,
+            "gate_state": state,
+            "gate_state_fresh": True,
+            "direction": "right",
+        }
         assert entity.is_closed is closed
         assert entity.is_opening is opening
         assert entity.is_closing is closing
@@ -439,6 +475,7 @@ async def test_cover_and_select_entities(runtime):
     assert direction.available is False
     for platform in (cover, select):
         add = Mock()
+        coordinator.profile = runtime.PROFILES["zbx7n"]
         await platform.async_setup_entry(object(), entry, add)
         add.assert_called_once()
         coordinator.profile = runtime.PROFILES["generic"]
@@ -464,7 +501,7 @@ async def test_poll_and_gate_commands_do_not_interleave(runtime):
 
         async def request(command):
             timeline.append(command.hex(" "))
-            return [response(b"\x10\x00")]
+            return [response(STATE if command == b"\x03\x01" else b"\x10\x00")]
 
         coordinator._async_poll = poll
         coordinator._async_request = request
@@ -476,7 +513,7 @@ async def test_poll_and_gate_commands_do_not_interleave(runtime):
         assert timeline == ["poll start"]
         release.set()
         await asyncio.gather(polling, moving)
-        assert timeline == ["poll start", "poll end", "10 02"]
+        assert timeline == ["poll start", "poll end", "03 01", "10 02"]
 
     await scenario()
 
