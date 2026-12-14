@@ -145,8 +145,7 @@
         "name": "Partial open"
       },
       "calibrate": {
-        "name": "Calibrate gate",
-        "description": "May move the gate. Start only when the area is clear and the gate is confirmed closed. Follow the controller's calibration procedure."
+        "name": "Calibrate gate"
       }
     },
     "select": {
@@ -159,7 +158,6 @@
       },
       "encoder": {
         "name": "Encoder (F11)",
-        "description": "Changing encoder mode may require recalibrating gate travel. Follow the controller's setup procedure before changing this setting.",
         "state": {
           "enabled": "Enabled",
           "disabled": "Disabled"

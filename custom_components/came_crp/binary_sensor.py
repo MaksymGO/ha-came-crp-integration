@@ -57,7 +57,7 @@ class CAMECRPErrorSensor(CAMECRPEntity, BinarySensorEntity):
         return (
             super().available
             and data.get("error_code") is not None
-            and data.get("error_code_fresh", False)
+            and data.get("error_code_fresh", True)
         )
 
     @property
