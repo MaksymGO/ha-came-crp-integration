@@ -430,7 +430,11 @@ async def test_cover_and_select_entities(runtime):
     coordinator = make_coordinator(runtime, "zbx7n")
     coordinator.async_gate_command = AsyncMock()
     coordinator.async_set_direction = AsyncMock()
-    entry = types.SimpleNamespace(entry_id="gate", data={}, runtime_data=coordinator)
+    entry = types.SimpleNamespace(
+        entry_id="gate",
+        data={"show_config_entities": True},
+        runtime_data=coordinator,
+    )
     entity = cover.CAMECRPGate(coordinator, entry)
     direction = select.CAMECRPDirection(coordinator, entry)
     for state, closed, opening, closing, position in [
@@ -471,6 +475,7 @@ async def test_cover_and_select_entities(runtime):
     assert direction.available is False
     for platform in (cover, select):
         add = Mock()
+        coordinator.profile = runtime.PROFILES["zbx7n"]
         await platform.async_setup_entry(object(), entry, add)
         add.assert_called_once()
         coordinator.profile = runtime.PROFILES["generic"]

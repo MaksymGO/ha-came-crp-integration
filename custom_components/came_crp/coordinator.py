@@ -292,13 +292,15 @@ class CAMECRPCoordinator(DataUpdateCoordinator[dict[str, object]]):
     async def _async_read_cached_state(
         self, category: int
     ) -> tuple[bytes | None, bool, float | None]:
-        """Read a state category; tolerate a missing or malformed single reply."""
+        """Read state, retaining only gate motion briefly across a missed reply."""
         try:
             response = await self._async_read_state(category)
         except CRPResponseTimeout:
             response = None
         if not self._valid_state_reply(category, response):
             response = None
+        if category != 0x01:
+            return response, response is not None, 0.0 if response is not None else None
         value, fresh, age = self._cached_signal(f"state_{category:02x}", response)
         return value if isinstance(value, bytes) else None, fresh, age
 
